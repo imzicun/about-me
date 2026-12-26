@@ -27,7 +27,7 @@ Put files in data/raw/cwru/. Raw MAT files are excluded from Git; do not commit 
 
 For 12 kHz files:
 
-    pdm prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 12000
+    motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 12000
 
 For 48 kHz files, use --sample-rate 48000 and store the output separately.
 
