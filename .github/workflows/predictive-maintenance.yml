@@ -1,0 +1,31 @@
+name: Python checks
+
+on:
+  push:
+    paths:
+      - "projects/ai-predictive-maintenance/**"
+      - ".github/workflows/predictive-maintenance.yml"
+  pull_request:
+    paths:
+      - "projects/ai-predictive-maintenance/**"
+      - ".github/workflows/predictive-maintenance.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/ai-predictive-maintenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: projects/ai-predictive-maintenance/pyproject.toml
+      - name: Install project and development dependencies
+        run: python -m pip install -e ".[dashboard,dev]"
+      - name: Run automated tests
+        run: pytest -q
+      - name: Run Ruff checks
+        run: ruff check src tests
