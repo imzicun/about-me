@@ -12,14 +12,20 @@ CWRU documents normal bearings and seeded single-point defects. Its recordings i
 
 ## Download a balanced starting set
 
-Download at least two independent recordings per class from the official pages, for example:
+Download at least two independent recordings per class from the 48 kHz official pages. The original downloads use numeric filenames. For the small example set below, rename local copies as follows:
 
-- Normal: Normal_0.mat, Normal_1.mat
-- Inner race: IR007_0.mat, IR007_1.mat
-- Ball: B007_0.mat, B007_1.mat
-- Outer race: OR007@6_0.mat, OR007@6_1.mat
+| Original CWRU file | Rename local copy to | Label |
+| --- | --- | --- |
+| 97.mat | Normal_0.mat | healthy |
+| 98.mat | Normal_1.mat | healthy |
+| 109.mat | IR007_0.mat | inner_race |
+| 110.mat | IR007_1.mat | inner_race |
+| 122.mat | B007_0.mat | ball |
+| 123.mat | B007_1.mat | ball |
+| 135.mat | OR007@6_0.mat | outer_race |
+| 136.mat | OR007@6_1.mat | outer_race |
 
-These names follow the labels in the CWRU tables. Use the 48 kHz drive-end fault page for fault files and the 48 kHz normal baseline files so all recordings in this example use a common sampling rate. If necessary, rename copies using Normal, IR, B or OR prefixes. Keep original file IDs in your notes. Do not mix 12 kHz and 48 kHz files under one sampling-rate setting.
+The normal baseline page labels the first two recordings Normal_0 and Normal_1. The 48 kHz drive-end fault page lists the corresponding fault recordings; check the official tables if you choose different loads or defect sizes. Keep a note of the original numeric IDs alongside renamed copies.
 
 Put files in data/raw/cwru/. Raw MAT files are excluded from Git; do not commit the original data.
 
