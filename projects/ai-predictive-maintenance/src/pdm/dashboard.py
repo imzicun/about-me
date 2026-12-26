@@ -8,7 +8,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from .bearing import FEATURE_COLUMNS
+from pdm.bearing import FEATURE_COLUMNS
 
 st.set_page_config(page_title="Bearing Health Monitor", page_icon="⚙️", layout="wide")
 st.title("⚙️ Industrial Bearing Health Monitor")
