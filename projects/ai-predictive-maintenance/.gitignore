@@ -10,3 +10,7 @@ dist/
 artifacts/*.joblib
 artifacts/*.csv
 artifacts/metrics.json
+
+# Local CWRU data and generated feature sets
+data/raw/
+data/processed/
