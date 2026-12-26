@@ -58,7 +58,7 @@ For 12 kHz files, use --sample-rate 12000 and write to a separate output CSV.
 ## Launch the dashboard
 
 ```bash
-streamlit run src/pdm/dashboard.py
+streamlit run src/motor_maintenance/dashboard.py
 ```
 
 The dashboard reads data/processed/cwru_features.csv by default. Alternatively, upload a generated feature CSV in the sidebar. Press "Train model and evaluate held-out recordings" to train and evaluate the bearing classifier.
@@ -84,11 +84,11 @@ This is a prioritisation heuristic, not a calibrated probability of failure or r
 ## Project structure
 
 ```text
-src/pdm/data.py       Synthetic telemetry generator
-src/pdm/model.py      Synthetic model training and inference
-src/pdm/bearing.py    CWRU MAT ingestion and signal feature extraction
-src/pdm/cli.py        Command-line interface
-src/pdm/dashboard.py  Streamlit bearing-health dashboard
+src/motor_maintenance/data.py       Synthetic telemetry generator
+src/motor_maintenance/model.py      Synthetic model training and inference
+src/motor_maintenance/bearing.py    CWRU MAT ingestion and signal feature extraction
+src/motor_maintenance/cli.py        Command-line interface
+src/motor_maintenance/dashboard.py  Streamlit bearing-health dashboard
 tests/                Automated tests
 DATASET.md            Dataset acquisition and methodology
 artifacts/            Local synthetic model outputs (not committed)
