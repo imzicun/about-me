@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from pdm.bearing import extract_window_features, label_from_filename
+from motor_maintenance.bearing import extract_window_features, label_from_filename
 
 def test_filename_label_mapping():
     assert label_from_filename("Normal_0.mat") == "healthy"
