@@ -45,15 +45,15 @@ motor-maint train --samples 12000
 
 1. Follow [DATASET.md](DATASET.md) to download original MAT files from the [official CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter/download-data-file).
 2. Put the files in data/raw/cwru/. Do not commit raw data to Git.
-3. Ensure files processed together use the correct common sampling rate. The standard drive-end fault recordings are commonly 12 kHz; some normal baseline recordings are 48 kHz. Consult the source record details and do not silently mix rates.
+3. Ensure files processed together use the correct common sampling rate. The 48 kHz drive-end fault recordings and normal baseline recordings provide a consistent starting point. Consult the source record details and do not silently mix rates. Consult the source record details and do not silently mix rates.
 
 For a 12 kHz group:
 
 ```bash
-motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 12000
+motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 48000
 ```
 
-For 48 kHz files, use --sample-rate 48000 and write to a separate output CSV.
+For 12 kHz files, use --sample-rate 12000 and write to a separate output CSV.
 
 ## Launch the dashboard
 
