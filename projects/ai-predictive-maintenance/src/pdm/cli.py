@@ -21,7 +21,7 @@ def main() -> None:
     cwru_parser = sub.add_parser("prepare-cwru", help="extract features from original CWRU MAT files")
     cwru_parser.add_argument("--input", default="data/raw/cwru")
     cwru_parser.add_argument("--output", default="data/processed/cwru_features.csv")
-    cwru_parser.add_argument("--sample-rate", type=int, default=12000)
+    cwru_parser.add_argument("--sample-rate", type=int, default=48000)
     cwru_parser.add_argument("--window-size", type=int, default=2048)
     cwru_parser.add_argument("--overlap", type=float, default=0.5)
     args = parser.parse_args()
