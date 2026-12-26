@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from pdm.data import FEATURES, make_dataset
-from pdm.model import predict, train
+from motor_maintenance.data import FEATURES, make_dataset
+from motor_maintenance.model import predict, train
 
 
 def test_generator_is_reproducible_and_valid():
