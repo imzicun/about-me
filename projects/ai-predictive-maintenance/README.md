@@ -1,122 +1,125 @@
-# AI Predictive Maintenance for Industrial Motors
+# AI Predictive Maintenance for Industrial Motors and Bearings
 
-An end-to-end machine-learning project for industrial motor condition monitoring. It generates simulated telemetry, trains a supervised fault classifier and a healthy-baseline anomaly detector, and produces an interpretable maintenance-priority score.
+An end-to-end Python portfolio project exploring condition monitoring through synthetic motor telemetry and the real, publicly available Case Western Reserve University (CWRU) bearing vibration benchmark.
 
-> **Safety and validity:** The included generator creates synthetic data. This repository is an educational portfolio project, not a validated diagnostic product. Do not use its outputs to make real maintenance or safety decisions.
+> **Important:** This is an educational research project, not a validated industrial diagnostic product. CWRU recordings are controlled laboratory experiments with seeded defects. Never use these predictions to make real maintenance or safety decisions.
 
-## Capabilities
+## Project capabilities
 
-- Generates six-channel motor telemetry: temperature, vibration, current, rotational speed, load and acoustic noise.
-- Classifies five states: healthy, bearing wear, overheating, misalignment and electrical fault.
-- Fits an Isolation Forest using healthy training examples only.
-- Combines classifier-derived fault likelihood and anomaly evidence into a transparent heuristic risk score.
-- Reports accuracy, macro F1, per-class precision/recall, confusion matrix and feature importance.
-- Provides a command-line interface for training and scoring CSV files.
-- Includes automated tests for reproducibility, inference and invalid input handling.
+### Synthetic motor demonstration
+- Generates temperature, vibration, current, rotational speed, load and acoustic-noise telemetry.
+- Trains a Random Forest classifier for five simulated operating states.
+- Fits an Isolation Forest using healthy training observations.
+- Provides a transparent heuristic risk score and command-line inference.
+
+### CWRU bearing workflow
+- Reads original CWRU MATLAB (.mat) recordings.
+- Extracts overlapping windows from the drive-end vibration channel.
+- Calculates RMS, standard deviation, peak-to-peak amplitude, skewness, kurtosis, crest factor and frequency-domain features.
+- Preserves source recording IDs for group-aware evaluation.
+- Provides a Streamlit dashboard with class distribution, feature exploration, confusion matrix and feature importance.
+- Holds out complete recordings with StratifiedGroupKFold to reduce leakage between overlapping windows.
 
 ## Quick start
 
-Requires Python 3.10 or later.
+Python 3.10 or later is required.
 
 ```bash
 python -m venv .venv
-# Windows PowerShell:
+# Windows PowerShell
 .venv\Scripts\Activate.ps1
-# macOS/Linux:
+# macOS/Linux
 source .venv/bin/activate
 
-pip install -e ".[dev]"
-pdm train --samples 12000
+pip install -e ".[dashboard,dev]"
 pytest
 ```
 
-Training writes a model bundle, metrics JSON and generated telemetry to the `artifacts/` directory.
-
-## Score new readings
-
-Prepare a CSV containing these columns:
-
-```text
-temperature_c,vibration_mm_s,current_a,rpm,load_pct,noise_db
-```
-
-Then run:
+## Run the synthetic demonstration
 
 ```bash
-pdm predict path/to/motor_readings.csv
+motor-maint train --samples 12000
 ```
 
-The output includes `predicted_fault`, `prediction_confidence`, `anomaly_detected`, `risk_score` and `risk_band`.
+## Use the real CWRU bearing dataset
 
-## Architecture
+1. Follow [DATASET.md](DATASET.md) to download original MAT files from the [official CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter/download-data-file).
+2. Put the files in data/raw/cwru/. Do not commit raw data to Git.
+3. Ensure files processed together use the correct common sampling rate. The standard drive-end fault recordings are commonly 12 kHz; some normal baseline recordings are 48 kHz. Consult the source record details and do not silently mix rates.
 
-```text
-Synthetic telemetry
-       |
-       v
-Feature validation and train/test split
-       |
-       +--------------------------+
-       |                          |
-       v                          v
-Random Forest classifier    Isolation Forest
-(supervised diagnosis)      (healthy baseline)
-       |                          |
-       +------------+-------------+
-                    |
-                    v
-          Risk scoring and bands
-                    |
-                    v
-        CSV predictions + metrics
+For a 12 kHz group:
+
+```bash
+motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 12000
 ```
 
-## Model evaluation
+For 48 kHz files, use --sample-rate 48000 and write to a separate output CSV.
 
-The training pipeline uses a stratified holdout split and reports macro F1 alongside accuracy because the simulated classes are imbalanced. The anomaly detector is fitted only on healthy rows from the training partition to reduce label leakage.
+## Launch the dashboard
 
-Results depend on the random seed and sample count. The synthetic generator encodes simplified fault signatures, so high test scores do not demonstrate performance on real motors. In particular, random row splitting does not establish generalisation to unseen machines, sites or future operating periods.
+```bash
+streamlit run src/pdm/dashboard.py
+```
 
-## Risk score interpretation
+The dashboard reads data/processed/cwru_features.csv by default. Alternatively, upload a generated feature CSV in the sidebar. Press "Train model and evaluate held-out recordings" to train and evaluate the bearing classifier.
 
-The current demonstration uses:
+At least two independent source recordings per fault class are required. For a meaningful evaluation, use multiple files per class and report the exact record IDs, sampling rate, window size, overlap and split configuration.
+
+## Evaluation methodology
+
+Overlapping windows from the same raw recording are strongly correlated. Randomly splitting individual windows can produce optimistic results because near-duplicate signal segments may appear in both training and test data. The dashboard groups by source_file and uses StratifiedGroupKFold to hold out entire recordings.
+
+For stronger generalisation experiments, hold out operating loads, defect diameters or entire experimental conditions. The CWRU dataset is a controlled benchmark from one test rig; performance on it does not establish generalisation to other machines or naturally evolving field faults.
+
+## Risk score in synthetic demo
+
+The synthetic demo uses the transparent heuristic:
 
 ```text
 risk = 0.75 × (1 − P(healthy)) + 0.25 × anomaly_flag
 ```
 
-The result is clipped to [0, 1] and grouped into LOW, MEDIUM and HIGH bands. This is a transparent prioritisation heuristic, not a calibrated failure probability or remaining-useful-life estimate.
+This is a prioritisation heuristic, not a calibrated probability of failure or remaining-useful-life estimate.
 
 ## Project structure
 
 ```text
 src/pdm/data.py       Synthetic telemetry generator
-src/pdm/model.py      Training, evaluation, inference and persistence
+src/pdm/model.py      Synthetic model training and inference
+src/pdm/bearing.py    CWRU MAT ingestion and signal feature extraction
 src/pdm/cli.py        Command-line interface
+src/pdm/dashboard.py  Streamlit bearing-health dashboard
 tests/                Automated tests
-artifacts/            Generated outputs (created locally; not committed)
+DATASET.md            Dataset acquisition and methodology
+artifacts/            Local synthetic model outputs (not committed)
+data/raw/             Downloaded MAT files (not committed)
+data/processed/       Extracted feature CSVs (not committed)
 ```
 
 ## Roadmap
 
-- [ ] Evaluate on a public bearing or motor dataset with documented provenance and licence.
-- [ ] Use machine-level or time-based splits to test generalisation and reduce leakage.
-- [ ] Compare Random Forest with gradient boosting and calibrated baselines.
-- [ ] Add signal-window features such as RMS, kurtosis and crest factor.
-- [ ] Add explainability with SHAP and a Streamlit monitoring dashboard.
-- [ ] Track drift and quantify false-alarm rates under changing loads.
+- [ ] Run the full pipeline against a downloaded CWRU subset and record reproducible metrics.
+- [ ] Compare Random Forest with gradient boosting and simpler signal-threshold baselines.
+- [ ] Evaluate transfer across load, defect size and fault location.
+- [ ] Add SHAP explanations and model calibration.
+- [ ] Add temporal drift monitoring and false-alarm analysis.
+- [ ] Investigate a second independent bearing dataset for external validation.
 
 ## CV description
 
-**AI Predictive Maintenance System | Python, scikit-learn, pandas, NumPy**
+**AI Predictive Maintenance and Bearing Fault Diagnosis | Python, scikit-learn, SciPy, Streamlit**
 
-- Developed an end-to-end machine-learning pipeline for industrial motor condition monitoring using multivariate temperature, vibration, current, speed and load telemetry.
-- Implemented a Random Forest fault classifier and an Isolation Forest anomaly detector for five simulated operating states.
-- Designed a transparent risk-scoring pipeline and evaluated performance using stratified holdout testing, macro F1 and per-class metrics.
-- Packaged training and inference workflows as a reusable Python command-line tool with automated tests.
+- Built a Python pipeline to ingest bearing vibration recordings, segment signals into overlapping windows and extract time- and frequency-domain features.
+- Developed a Random Forest fault-diagnosis workflow and interactive Streamlit dashboard for exploring bearing-condition data.
+- Designed group-aware model evaluation that holds out complete source recordings to reduce leakage from correlated signal windows.
+- Documented dataset provenance, preprocessing assumptions, model limitations and reproducible execution steps.
 
-Only include measured performance figures on a CV after independently running the pipeline and clearly identifying the data as synthetic.
+Only claim the CWRU workflow as evaluated after you have downloaded data, run the pipeline and inspected the results. Do not put performance figures on your CV until they have been reproduced and the evaluation setup is stated.
+
+## Dataset citation
+
+Case Western Reserve University, Bearing Data Center, "Download a Data File". https://engineering.case.edu/bearingdatacenter/download-data-file
 
 ## Licence
 
-MIT.
+MIT for this project's original code. The CWRU recordings remain subject to the dataset provider's terms; consult the source before redistribution.
