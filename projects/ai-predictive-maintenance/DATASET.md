@@ -6,7 +6,7 @@ Use original Case Western Reserve University (CWRU) Bearing Data Center files:
 
 - Official download index: https://engineering.case.edu/bearingdatacenter/download-data-file
 - Normal baseline recordings: https://engineering.case.edu/bearingdatacenter/normal-baseline-data
-- 48 kHz drive-end fault recordings: https://engineering.case.edu/bearingdatacenter/12k-drive-end-bearing-fault-data
+- 48 kHz drive-end fault recordings: https://engineering.case.edu/bearingdatacenter/48k-drive-end-bearing-fault-data
 
 CWRU documents normal bearings and seeded single-point defects. Its recordings include drive-end and fan-end vibration and motor RPM. Drive-end recordings are available at 12 kHz and 48 kHz, depending on experiment. Consult the source pages for test conditions and sampling rates.
 
