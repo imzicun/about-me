@@ -24,7 +24,7 @@ if uploaded is not None:
 elif default_path.exists():
     data = pd.read_csv(default_path)
 else:
-    st.info("No feature dataset found. Download CWRU MAT files, run pdm prepare-cwru, then refresh.")
+    st.info("No feature dataset found. Download CWRU MAT files, run motor-maint prepare-cwru, then refresh.")
     st.markdown("[Official CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter/download-data-file)")
     st.stop()
 
