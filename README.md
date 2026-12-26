@@ -16,7 +16,7 @@ I enjoy building things that combine mechanical design, electronics, and code â€
 
 ### [AI Predictive Maintenance for Industrial Motors](projects/ai-predictive-maintenance/)
 
-An end-to-end Python and scikit-learn project exploring industrial motor fault classification, anomaly detection and maintenance risk scoring using simulated sensor telemetry. Includes a reproducible training pipeline, command-line inference interface and automated tests.
+An end-to-end Python project combining simulated motor telemetry with the CWRU bearing vibration benchmark. Includes signal feature extraction, group-aware model evaluation and an interactive Streamlit dashboard.
 
 > The included data is synthetic; this is an educational portfolio project, not a validated industrial diagnostic system.
 
