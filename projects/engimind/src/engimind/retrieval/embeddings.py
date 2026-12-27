@@ -2,14 +2,16 @@ from collections import Counter
 import hashlib
 import math
 import re
+from typing import Protocol
+
+
+class EmbeddingProvider(Protocol):
+    def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
+    def embed_query(self, text: str) -> list[float]: ...
 
 
 class LocalHashEmbedding:
-    """Stable lexical hashing baseline; not a semantic embedding model.
-
-    The hash is deliberately process-independent so vectors remain searchable
-    after application restarts. Use a semantic provider for production retrieval.
-    """
+    """Stable lexical hashing baseline; not a semantic embedding model."""
 
     def __init__(self, dimensions: int = 384) -> None:
         if dimensions < 8:
@@ -31,3 +33,24 @@ class LocalHashEmbedding:
 
     def embed_query(self, text: str) -> list[float]:
         return self._embed(text)
+
+
+class FastEmbedProvider:
+    """Semantic dense embeddings backed by Qdrant FastEmbed (optional extra)."""
+
+    def __init__(self, model_name: str = "BAAI/bge-small-en-v1.5") -> None:
+        try:
+            from fastembed import TextEmbedding
+        except ImportError as exc:
+            raise RuntimeError(
+                "Install EngiMind with the [embeddings] extra to use FastEmbed"
+            ) from exc
+        self.model = TextEmbedding(model_name=model_name)
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        return [vector.tolist() for vector in self.model.passage_embed(texts)]
+
+    def embed_query(self, text: str) -> list[float]:
+        return next(iter(self.model.query_embed(text))).tolist()
