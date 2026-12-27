@@ -11,6 +11,7 @@ class Citation(BaseModel):
     page_number: int | None = None
     chunk_id: str
     quoted_text: str
+    source_sha256: str | None = None
 
 
 class ToolResult(BaseModel):
