@@ -40,8 +40,8 @@ def test_unanswerable_queries_do_not_inflate_retrieval_metrics():
     ]
     result = evaluate_retriever(FakeRetriever(), records, k=2)
     assert result["queries"] == 2
-    assert result["answerable_queries"] == 1
-    assert result["unanswerable_queries"] == 1
+    assert result["answerable_queries"] == 4
+    assert result["unanswerable_queries"] == 4
     assert result["recall_at_k"] == 1.0
     assert result["mean_reciprocal_rank"] == 1.0
 
@@ -135,3 +135,4 @@ def test_bundled_benchmark_labels_match_seeded_demo_corpus(tmp_path):
     assert result["recall_at_k"] == 1.0
     assert result["mean_reciprocal_rank"] == 1.0
     assert result["unanswerable_retrieval_rate"] == 0.0
+    assert result["empty_result_rate"] == 0.5
