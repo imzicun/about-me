@@ -3,10 +3,12 @@ from uuid import uuid4
 
 from engimind.ingestion.chunking import chunk_text
 from engimind.ingestion.parsers import extract_file
-from engimind.schemas.documents import DocumentRecord, IngestionResult
+from engimind.schemas.documents import DocumentChunk, DocumentRecord, IngestionResult
 
 
-def ingest_path(path: Path, *, workspace: str, collection_id: str) -> IngestionResult:
+def ingest_path_with_chunks(
+    path: Path, *, workspace: str, collection_id: str
+) -> tuple[IngestionResult, list[DocumentChunk]]:
     suffix = path.suffix.lower()
     media_types = {
         ".pdf": "application/pdf",
@@ -24,10 +26,10 @@ def ingest_path(path: Path, *, workspace: str, collection_id: str) -> IngestionR
         collection_id=collection_id,
     )
     chunks = []
-    for page_number, text in extract_file(path, suffix):
+    for page_number, extracted_text in extract_file(path, suffix):
         chunks.extend(
             chunk_text(
-                text,
+                extracted_text,
                 document_id=document_id,
                 filename=path.name,
                 page_number=page_number,
@@ -37,8 +39,18 @@ def ingest_path(path: Path, *, workspace: str, collection_id: str) -> IngestionR
     warnings = []
     if suffix == ".pdf" and not chunks:
         warnings.append("Scanned PDFs require OCR; OCR is not enabled in this release.")
-    return IngestionResult(
+    result = IngestionResult(
         document=record,
         chunks_created=len(chunks),
         warnings=warnings,
     )
+    return result, chunks
+
+
+def ingest_path(path: Path, *, workspace: str, collection_id: str) -> IngestionResult:
+    result, _ = ingest_path_with_chunks(
+        path,
+        workspace=workspace,
+        collection_id=collection_id,
+    )
+    return result
