@@ -1,7 +1,10 @@
+import logging
+
 from fastapi import APIRouter, HTTPException, Request
 
 from engimind.schemas.chat import ChatRequest, ChatResponse
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
@@ -16,8 +19,11 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
     try:
         return orchestrator.answer(payload.question, payload.collection_id)
     except Exception as exc:
-        request.app.logger.exception("Chat request failed")
+        logger.exception("Chat request failed")
         raise HTTPException(
             status_code=503,
-            detail="The retrieval or generation service is unavailable; no model-only fallback was used.",
+            detail=(
+                "The retrieval or generation service is unavailable; "
+                "no model-only fallback was used."
+            ),
         ) from exc
