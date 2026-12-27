@@ -32,6 +32,7 @@ services:
       - "127.0.0.1:8501:8501"
     environment:
       ENGIMIND_API_URL: http://api:8000
+      ENGIMIND_API_KEY: ${ENGIMIND_API_KEY:-}
     depends_on:
       - api
 
