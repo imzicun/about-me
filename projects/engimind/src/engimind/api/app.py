@@ -34,7 +34,10 @@ def create_app(
     embedding_provider=None,
 ) -> FastAPI:
     configured = settings or get_settings()
-    if configured.environment.lower() == "production" and configured.api_key is None:
+    api_key_value = (
+        configured.api_key.get_secret_value().strip() if configured.api_key else ""
+    )
+    if configured.environment.lower() == "production" and not api_key_value:
         raise ValueError("ENGIMIND_API_KEY must be configured in production")
     index = document_index or SQLiteDocumentIndex(
         configured.data_dir / "engimind.sqlite3"
@@ -81,10 +84,10 @@ def create_app(
     @app.middleware("http")
     async def require_api_key(request: Request, call_next):
         public_paths = {"/health", "/docs", "/openapi.json", "/redoc"}
-        if request.url.path in public_paths or configured.api_key is None:
+        if request.url.path in public_paths or not api_key_value:
             return await call_next(request)
         supplied = request.headers.get("x-api-key", "")
-        expected = configured.api_key.get_secret_value()
+        expected = api_key_value
         if not supplied or not hmac.compare_digest(supplied, expected):
             return JSONResponse(
                 status_code=401,
