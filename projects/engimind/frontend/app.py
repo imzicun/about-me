@@ -46,7 +46,7 @@ with st.sidebar.expander("Upload engineering documents", expanded=True):
     uploaded = st.file_uploader("PDF, DOCX or TXT", type=["pdf", "docx", "txt"])
     if st.button("Index document", disabled=uploaded is None):
         try:
-            response = httpx.post(
+            response = api_post(
                 f"{API_URL}/documents",
                 data={"workspace": workspace, "collection_id": collection_id},
                 files={"file": (uploaded.name, uploaded.getvalue(), uploaded.type)},
@@ -78,7 +78,7 @@ with st.sidebar.expander("This session's documents"):
         st.write(document["filename"])
         if st.button("Remove", key=f"delete-{document['document_id']}"):
             try:
-                response = httpx.delete(
+                response = api_delete(
                     f"{API_URL}/documents/{document['document_id']}",
                     params={
                         "workspace": document["workspace"],
@@ -105,7 +105,7 @@ with st.expander("Analyse engineering CSV data"):
     )
     if st.button("Profile CSV data", disabled=csv_upload is None):
         try:
-            response = httpx.post(
+            response = api_post(
                 f"{API_URL}/analysis/csv",
                 files={
                     "file": (
@@ -138,7 +138,7 @@ with st.expander("Analyse engineering CSV data"):
 with st.sidebar.expander("Conversation history"):
     history_items = []
     try:
-        history_response = httpx.get(
+        history_response = api_get(
             f"{API_URL}/conversations",
             params={"workspace": workspace, "collection_id": collection_id, "limit": 50},
             timeout=15,
@@ -171,7 +171,7 @@ if st.session_state.get("engimind_view_history_id"):
     history_id = st.session_state.engimind_view_history_id
     with st.expander("Saved conversation", expanded=True):
         try:
-            detail_response = httpx.get(
+            detail_response = api_get(
                 f"{API_URL}/conversations/{history_id}",
                 params={"workspace": workspace, "collection_id": collection_id},
                 timeout=15,
@@ -189,7 +189,7 @@ if st.session_state.get("engimind_view_history_id"):
                 ["json", "csv"],
                 key="engimind-export-format",
             )
-            export_response = httpx.get(
+            export_response = api_get(
                 f"{API_URL}/conversations/{history_id}/export",
                 params={
                     "workspace": workspace,
@@ -251,7 +251,7 @@ with st.expander("Deterministic engineering calculators"):
         calculate = st.form_submit_button("Run calculation")
     if calculate:
         try:
-            response = httpx.post(
+            response = api_post(
                 f"{API_URL}/chat",
                 json={
                     "question": f"Run the {calculator.lower()} calculation.",
@@ -279,7 +279,7 @@ question = st.text_area(
 )
 if st.button("Ask EngiMind", type="primary", disabled=not question.strip()):
     try:
-        response = httpx.post(
+        response = api_post(
             f"{API_URL}/chat",
             json={
                 "question": question,
