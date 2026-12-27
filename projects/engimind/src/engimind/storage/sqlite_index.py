@@ -21,9 +21,16 @@ class SQLiteDocumentIndex:
                     text TEXT NOT NULL,
                     page_number INTEGER,
                     section TEXT,
-                    ordinal INTEGER NOT NULL
+                    ordinal INTEGER NOT NULL,
+                    source_sha256 TEXT
                 )"""
             )
+            columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(chunks)").fetchall()
+            }
+            if "source_sha256" not in columns:
+                connection.execute("ALTER TABLE chunks ADD COLUMN source_sha256 TEXT")
             connection.execute(
                 """CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts
                 USING fts5(chunk_id UNINDEXED, collection_id UNINDEXED, text)"""
@@ -42,8 +49,8 @@ class SQLiteDocumentIndex:
                 connection.execute(
                     """INSERT OR REPLACE INTO chunks
                     (chunk_id, document_id, collection_id, filename, text,
-                     page_number, section, ordinal)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                     page_number, section, ordinal, source_sha256)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         chunk.chunk_id,
                         chunk.document_id,
@@ -53,6 +60,7 @@ class SQLiteDocumentIndex:
                         chunk.page_number,
                         chunk.section,
                         chunk.ordinal,
+                        chunk.source_sha256,
                     ),
                 )
                 connection.execute("DELETE FROM chunks_fts WHERE chunk_id = ?", (chunk.chunk_id,))
@@ -92,6 +100,7 @@ class SQLiteDocumentIndex:
                     page_number=row["page_number"],
                     section=row["section"],
                     ordinal=row["ordinal"],
+                    source_sha256=row["source_sha256"],
                 ),
                 "score": float(-row["rank"]),
                 "retrieval_method": "sqlite_fts",
