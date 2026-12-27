@@ -85,9 +85,8 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 ## Development roadmap
 
-1. Finish parser hardening and document lifecycle/deletion.
-2. Wire FastEmbed + Qdrant semantic retrieval and hybrid rank fusion.
-3. Add grounded chat evaluation and citation support metrics.
+1. Validate hybrid retrieval quality against the lexical baseline and tune the embedding/retrieval settings.
+2. Expand the grounded-answer evaluation dataset and add citation-support metrics.
 4. Connect allowlisted engineering tools to the assistant safely.
 5. Add conversation persistence, richer workspaces and export.
 6. Complete Docker, security testing, benchmarks and technical documentation.
