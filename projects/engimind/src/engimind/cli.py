@@ -19,8 +19,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     evaluate.add_argument(
         "--dataset",
-        type=Path,
-        default=Path("benchmarks/questions.jsonl"),
+        type=str,
+        default="benchmarks/questions.jsonl",
     )
     evaluate.add_argument("--k", type=int, default=5)
     return parser
