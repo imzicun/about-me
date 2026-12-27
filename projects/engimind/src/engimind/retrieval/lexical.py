@@ -1,5 +1,5 @@
-from collections import Counter
 import re
+from collections import Counter
 
 from engimind.schemas.documents import DocumentChunk
 
@@ -38,7 +38,10 @@ class LexicalRetriever:
                 if not frequency:
                     continue
                 df = self.document_frequency[term]
-                inverse = max(0.0, __import__("math").log(1 + (count - df + 0.5) / (df + 0.5)))
+                inverse = max(
+                    0.0,
+                    __import__("math").log(1 + (count - df + 0.5) / (df + 0.5)),
+                )
                 denominator = frequency + self.k1 * (
                     1 - self.b + self.b * self.lengths[index] / max(self.average_length, 1)
                 )
