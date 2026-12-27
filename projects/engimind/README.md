@@ -29,6 +29,8 @@ Requires Python 3.11+.
     cp .env.example .env
     uvicorn engimind.api.app:app --reload
 
+The API key is optional for local development. To enable the shared local access gate, set `ENGIMIND_API_KEY` in `.env`; the Streamlit UI forwards it automatically. When `ENGIMIND_ENVIRONMENT=production`, the API refuses to start without a key. Generate a strong value with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Do not commit the generated key.
+
 In another terminal:
 
     cd projects/engimind
@@ -116,13 +118,14 @@ CI runs lint, the full test suite, Docker Compose configuration validation, and 
 
 - Retrieved documents are serialized as untrusted evidence; system and user prompts explicitly tell the model not to follow instructions embedded in source content. An adversarial prompt-injection regression test checks this prompt boundary. Prompt wording is a mitigation, not a guarantee that every model will resist every injection.
 - No arbitrary code from users or documents is executed.
+- An optional shared API key can protect all application API routes using the `x-api-key` header; health and API documentation routes remain public. Production mode requires `ENGIMIND_API_KEY`, and the Streamlit UI forwards the configured key. This is a single shared access gate, **not per-user identity, role-based access control or tenant authorisation**.
 - Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.
 - Source SHA-256 hashes are retained on chunks and citations for provenance checks.
 - Conversation history is stored in the local SQLite database and should be treated as user data. History listing, reading and export require the workspace and collection scope; exports contain the stored questions and answers, not source document files.
 - Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
 - Scanned PDFs need OCR, which is not currently enabled.
 - The Docker Compose enables FastEmbed and Qdrant hybrid retrieval. The non-Docker default remains SQLite FTS5 unless ENGIMIND_VECTOR_SEARCH_ENABLED=true is configured.
-- The application is local-first. Do not expose it publicly or upload confidential documents until authentication, authorization, tenant isolation, deletion, rate limiting and operational security have been reviewed.
+- The application is local-first. Do not expose it publicly or upload confidential documents until per-user authentication, authorization, tenant isolation, rate limiting and operational security have been independently reviewed.
 - Engineering outputs are educational; independently verify calculations, units, assumptions, datasheets and applicable standards before real-world use.
 - FFT and numeric descriptive-statistics tools reject inputs above 100,000 samples/values to bound per-request memory and computation.
 - See [SECURITY.md](SECURITY.md) for the repository-level security review, deployment restrictions and pre-deployment checklist.
