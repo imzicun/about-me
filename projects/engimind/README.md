@@ -58,7 +58,11 @@ The provider must expose the /chat/completions endpoint. Without LLM configurati
 
 - GET /health — service health.
 - POST /documents — multipart upload with workspace, collection_id and file fields. Supported extensions: PDF, DOCX, TXT.
-- GET /conversations — list recent conversation summaries scoped to a workspace and collection.\n- GET /conversations/{conversation_id} — retrieve messages from one scoped conversation.\n- GET /conversations/{conversation_id}/export?format=json|csv — download conversation history as JSON or CSV.\n- POST /analysis/csv — multipart CSV upload. Returns row/column counts, per-numeric-column descriptive statistics, and missing-value counts; CSV data is analysed separately and is not added to document retrieval. Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.\n- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Set `tool_invocation` to explicitly run one allowlisted deterministic engineering calculation; tool results are persisted with the conversation.
+- GET /conversations — list recent conversation summaries scoped to a workspace and collection.
+- GET /conversations/{conversation_id} — retrieve messages from one scoped conversation.
+- GET /conversations/{conversation_id}/export?format=json|csv — download conversation history as JSON or CSV.
+- POST /analysis/csv — multipart CSV upload. Returns row/column counts, per-numeric-column descriptive statistics, and missing-value counts; CSV data is analysed separately and is not added to document retrieval. Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
+- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Set `tool_invocation` to explicitly run one allowlisted deterministic engineering calculation; tool results are persisted with the conversation.
 - POST /tools/run — invoke an allowlisted deterministic engineering tool with typed JSON arguments.
 - DELETE /documents/{document_id} — remove a document's chunks from a specified workspace collection.
 
