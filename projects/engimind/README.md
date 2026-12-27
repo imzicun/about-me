@@ -58,7 +58,7 @@ The provider must expose the /chat/completions endpoint. Without LLM configurati
 
 - GET /health — service health.
 - POST /documents — multipart upload with workspace, collection_id and file fields. Supported extensions: PDF, DOCX, TXT.
-- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Messages are persisted locally.
+- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Set `tool_invocation` to explicitly run one allowlisted deterministic engineering calculation; tool results are persisted with the conversation.
 - POST /tools/run — invoke an allowlisted deterministic engineering tool with typed JSON arguments.
 - DELETE /documents/{document_id} — remove a document's chunks from a specified workspace collection.
 
@@ -71,7 +71,7 @@ The deterministic functions are available as Python modules under engimind.tools
 - analyse_signal(samples, sample_rate_hz)
 - describe_numeric_data(values)
 
-They return structured results with assumptions and units. These functions are not yet exposed through the chat API's tool-calling loop.
+They return structured results with assumptions and units. Chat tool execution is explicitly user-requested through a structured `tool_invocation`; the LLM cannot invent tool names, generate code, or execute arbitrary functions. The current UI exposes voltage-divider and first-order step-response calculators; signal analysis and numeric data description remain available through the allowlisted API.
 
 ## Tests
 
