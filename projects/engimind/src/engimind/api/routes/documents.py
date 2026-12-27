@@ -1,6 +1,6 @@
 from pathlib import Path
-from typing import Annotated
 from tempfile import NamedTemporaryFile
+from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
 
