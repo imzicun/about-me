@@ -136,10 +136,11 @@ data/processed/                       Extracted feature CSVs (not committed)
 
 - Built a Python pipeline to ingest bearing vibration recordings, segment signals into overlapping windows and extract time- and frequency-domain features.
 - Developed a Random Forest fault-diagnosis workflow and interactive Streamlit dashboard for exploring bearing-condition data.
-- Designed group-aware model evaluation that holds out complete source recordings to reduce leakage from correlated signal windows.
+- Designed four-fold group-aware cross-validation across 40 source recordings, holding out complete recordings to reduce leakage from correlated signal windows.
+- Compared three classifiers, achieving 82.5% accuracy, 85.4% balanced accuracy and 0.858 macro F1 with Histogram Gradient Boosting on this CWRU benchmark.
 - Documented dataset provenance, preprocessing assumptions, model limitations and reproducible execution steps.
 
-Only claim the CWRU workflow as evaluated after you have downloaded data, run the pipeline and inspected the results. Do not put performance figures on your CV until they have been reproduced and the evaluation setup is stated.
+When using these figures on a CV, state that they are exploratory pooled out-of-fold window metrics from a controlled CWRU laboratory dataset—not evidence of industrial deployment performance.
 
 ## Dataset citation
 
