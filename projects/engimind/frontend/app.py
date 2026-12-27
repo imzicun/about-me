@@ -1,0 +1,15 @@
+import streamlit as st
+
+st.set_page_config(page_title="EngiMind", page_icon="⚙️", layout="wide")
+st.title("⚙️ EngiMind")
+st.caption("Engineering Intelligence Platform")
+workspace = st.sidebar.radio("Workspace", ["Student", "Professional"])
+st.sidebar.markdown("---")
+st.sidebar.caption("Early development preview")
+st.header(f"{workspace} workspace")
+st.info("The document ingestion and retrieval services are under active development.")
+st.markdown("### Ask an engineering question")
+st.text_area("Question", placeholder="e.g. Explain how derivative gain affects a DC motor's PID response.")
+st.button("Submit", disabled=True, help="Chat orchestration is not connected in this preview.")
+st.markdown("### Current capabilities")
+st.markdown("- Engineering document extraction foundation\n- Traceable text chunking\n- Deterministic control-system and circuit calculations")
