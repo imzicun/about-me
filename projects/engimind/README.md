@@ -73,6 +73,21 @@ The deterministic functions are available as Python modules under engimind.tools
 
 They return structured results with assumptions and units. Chat tool execution is explicitly user-requested through a structured `tool_invocation`; the LLM cannot invent tool names, generate code, or execute arbitrary functions. The current UI exposes voltage-divider and first-order step-response calculators, plus CSV profiling for experimental/sensor datasets. CSV profiling reports count, mean, median, sample standard deviation, minimum, maximum and missing values for numeric columns. FFT signal analysis and numeric data description remain available through the allowlisted API.
 
+## Retrieval evaluation
+
+Run the labelled JSONL retrieval benchmark from the project directory:
+
+    engimind evaluate-retrieval --dataset benchmarks/questions.jsonl --k 5
+
+The report includes Recall@k and mean reciprocal rank (MRR) for answerable
+questions, plus the empty-result rate across all questions and the rate at
+which unanswerable questions still return retrieval candidates. The latter
+two are diagnostic retrieval-behaviour measures only: a returned passage is
+not proof that it supports an answer, and these metrics do not measure
+LLM answer correctness or abstention accuracy. Benchmark relevance labels
+must be curated against the actual indexed corpus; the bundled examples are
+a small smoke-test dataset, not a statistically representative evaluation.
+
 ## Tests
 
     pytest
