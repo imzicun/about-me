@@ -24,7 +24,7 @@ Requires Python 3.11+.
 
     cd projects/engimind
     python -m venv .venv
-    source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+    source .venv/bin/activate  # Windows PowerShell: .venv/Scripts/Activate.ps1
     pip install -e ".[dev]"
     cp .env.example .env
     uvicorn engimind.api.app:app --reload
