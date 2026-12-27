@@ -58,7 +58,7 @@ The provider must expose the /chat/completions endpoint. Without LLM configurati
 
 - GET /health — service health.
 - POST /documents — multipart upload with workspace, collection_id and file fields. Supported extensions: PDF, DOCX, TXT.
-- POST /analysis/csv — multipart CSV upload. Returns row/column counts, per-numeric-column descriptive statistics, and missing-value counts; CSV data is analysed separately and is not added to document retrieval. Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.\n- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Set `tool_invocation` to explicitly run one allowlisted deterministic engineering calculation; tool results are persisted with the conversation.
+- GET /conversations — list recent conversation summaries scoped to a workspace and collection.\n- GET /conversations/{conversation_id} — retrieve messages from one scoped conversation.\n- GET /conversations/{conversation_id}/export?format=json|csv — download conversation history as JSON or CSV.\n- POST /analysis/csv — multipart CSV upload. Returns row/column counts, per-numeric-column descriptive statistics, and missing-value counts; CSV data is analysed separately and is not added to document retrieval. Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.\n- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Set `tool_invocation` to explicitly run one allowlisted deterministic engineering calculation; tool results are persisted with the conversation.
 - POST /tools/run — invoke an allowlisted deterministic engineering tool with typed JSON arguments.
 - DELETE /documents/{document_id} — remove a document's chunks from a specified workspace collection.
 
@@ -86,7 +86,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 - No arbitrary code from users or documents is executed.
 - Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.
 - Source SHA-256 hashes are retained on chunks and citations for provenance checks.
-- Conversation history is stored in the local SQLite database and should be treated as user data.
+- Conversation history is stored in the local SQLite database and should be treated as user data. History listing, reading and export require the workspace and collection scope; exports contain the stored questions and answers, not source document files.
 - Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
 - Scanned PDFs need OCR, which is not currently enabled.
 - The Docker Compose enables FastEmbed and Qdrant hybrid retrieval. The non-Docker default remains SQLite FTS5 unless ENGIMIND_VECTOR_SEARCH_ENABLED=true is configured.
