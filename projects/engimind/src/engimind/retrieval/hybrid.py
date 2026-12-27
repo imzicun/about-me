@@ -1,5 +1,7 @@
 from collections.abc import Sequence
 
+from engimind.schemas.documents import DocumentChunk
+
 
 def reciprocal_rank_fusion(
     ranked_lists: Sequence[list[dict[str, object]]],
@@ -30,3 +32,38 @@ def reciprocal_rank_fusion(
         item["retrieval_methods"] = sorted(methods[chunk_id])
         results.append(item)
     return results
+
+
+class HybridRetriever:
+    """Combine collection-scoped lexical and dense vector candidates."""
+
+    def __init__(self, lexical_index, vector_store, embedding_provider):
+        self.lexical_index = lexical_index
+        self.vector_store = vector_store
+        self.embedding_provider = embedding_provider
+
+    def search(self, collection_id: str, query: str, limit: int = 5):
+        lexical_hits = self.lexical_index.search(collection_id, query, limit=limit)
+        vector = self.embedding_provider.embed_query(query)
+        vector_hits = self.vector_store.search(
+            vector,
+            limit=limit,
+            collection_id=collection_id,
+        )
+        normalised_vector_hits = []
+        for hit in vector_hits:
+            payload = hit.get("payload")
+            if not isinstance(payload, dict):
+                continue
+            chunk = DocumentChunk.model_validate(payload)
+            normalised_vector_hits.append(
+                {
+                    "chunk": chunk,
+                    "score": hit.get("score", 0.0),
+                    "retrieval_method": "vector",
+                }
+            )
+        return reciprocal_rank_fusion(
+            [lexical_hits, normalised_vector_hits],
+            limit=limit,
+        )
