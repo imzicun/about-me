@@ -39,3 +39,14 @@ async def upload_document(
         except (ValueError, OSError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     return result
+
+
+@router.delete("/{document_id}")
+def delete_document(document_id: str, collection_id: str, request: Request):
+    if not collection_id.strip():
+        raise HTTPException(status_code=422, detail="collection_id must not be blank")
+    deleted = request.app.state.document_index.delete_document(
+        collection_id,
+        document_id,
+    )
+    return {"document_id": document_id, "collection_id": collection_id, "deleted_chunks": deleted}
