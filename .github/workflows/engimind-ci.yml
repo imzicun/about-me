@@ -1,0 +1,32 @@
+name: EngiMind CI
+
+on:
+  push:
+    branches: [feature/engimind]
+    paths:
+      - "projects/engimind/**"
+      - ".github/workflows/engimind-ci.yml"
+  pull_request:
+    paths:
+      - "projects/engimind/**"
+      - ".github/workflows/engimind-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/engimind
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: projects/engimind/pyproject.toml
+      - name: Install project
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests --select E,F
+      - name: Test
+        run: pytest
