@@ -23,6 +23,7 @@ class DocumentChunk(BaseModel):
     section: str | None = None
     ordinal: int
     collection_id: str
+    source_sha256: str | None = None
 
 
 class IngestionResult(BaseModel):
