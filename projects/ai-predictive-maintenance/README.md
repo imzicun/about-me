@@ -31,7 +31,7 @@ python -m venv .venv
 # macOS/Linux
 source .venv/bin/activate
 
-pip install -e ".[dashboard,dev]"
+pip install -e ".[dashboard,dev,explainability]"
 pytest
 ```
 
@@ -60,13 +60,13 @@ Do not mix 12 kHz and 48 kHz recordings in one processing run. If you choose 12 
 streamlit run src/motor_maintenance/dashboard.py
 ```
 
-The dashboard reads data/processed/cwru_features.csv by default. Alternatively, upload a generated feature CSV in the sidebar. Press "Train model and evaluate held-out recordings" to train and evaluate the bearing classifier.
+The dashboard reads data/processed/cwru_features.csv by default. Alternatively, upload a generated feature CSV in the sidebar. Press **Run grouped model comparison** to compare Random Forest, Support Vector Machine and Histogram Gradient Boosting with recording-level cross-validation. The dashboard reports pooled out-of-fold accuracy, balanced accuracy, macro F1, per-fold metrics, confusion matrices and per-class precision/recall/F1. It also provides a SHAP explanation for the Random Forest using held-out windows from the first fold.
 
-At least two independent source recordings per fault class are required. For a meaningful evaluation, use multiple files per class and report the exact record IDs, sampling rate, window size, overlap and split configuration.
+At least two independent source recordings per fault class are required. With the current eight-file subset (two recordings per class), two-fold evaluation means each training fold sees only one recording per class. These results are highly sensitive to individual recordings and are exploratory—not a robust estimate of deployment performance. For a meaningful evaluation, add more independent recordings per class and report exact record IDs, sampling rate, window size, overlap and split configuration.
 
 ## Evaluation methodology
 
-Overlapping windows from the same raw recording are strongly correlated. Randomly splitting individual windows can produce optimistic results because near-duplicate signal segments may appear in both training and test data. The dashboard groups by source_file and uses StratifiedGroupKFold to hold out entire recordings.
+Overlapping windows from the same raw recording are strongly correlated. Randomly splitting individual windows can produce optimistic results because near-duplicate signal segments may appear in both training and test data. The dashboard groups by source_file and uses StratifiedGroupKFold to hold out entire recordings in every fold. The three candidate algorithms are evaluated on the same folds. The headline metrics pool out-of-fold window predictions, while the fold table exposes split-to-split variation. The SHAP view explains the first-fold Random Forest fitted only on that fold’s training recordings; it is an explanation of model behaviour, not a causal analysis.
 
 For stronger generalisation experiments, hold out operating loads, defect diameters or entire experimental conditions. The CWRU dataset is a controlled benchmark from one test rig; performance on it does not establish generalisation to other machines or naturally evolving field faults.
 
@@ -86,7 +86,7 @@ This is a prioritisation heuristic, not a calibrated probability of failure or r
 scripts/download_cwru.py             Reproducible original-data downloader
 src/motor_maintenance/data.py       Synthetic telemetry generator
 src/motor_maintenance/model.py      Synthetic model training and inference
-src/motor_maintenance/bearing.py    CWRU MAT ingestion and signal feature extraction
+src/motor_maintenance/bearing.py    CWRU MAT ingestion and signal feature extraction\nsrc/motor_maintenance/evaluation.py Grouped model comparison and metrics
 src/motor_maintenance/cli.py        Command-line interface
 src/motor_maintenance/dashboard.py  Streamlit bearing-health dashboard
 tests/                              Automated tests
@@ -99,7 +99,7 @@ data/processed/                       Extracted feature CSVs (not committed)
 ## Roadmap
 
 - [ ] Run the full pipeline against the downloaded CWRU subset and record reproducible metrics.
-- [ ] Compare Random Forest with gradient boosting and simpler signal-threshold baselines.
+- [x] Compare Random Forest, Support Vector Machine and Histogram Gradient Boosting.\n- [x] Add recording-level grouped cross-validation and per-class metrics.\n- [x] Add SHAP model explanations.\n- [ ] Expand the dataset to more independent recordings per class and evaluate across loads.
 - [ ] Evaluate transfer across load, defect size and fault location.
 - [ ] Add SHAP explanations and model calibration.
 - [ ] Add temporal drift monitoring and false-alarm analysis.
