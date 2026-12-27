@@ -142,7 +142,7 @@ data/processed/                       Extracted feature CSVs (not committed)
 - Compared three classifiers, achieving 82.5% accuracy, 85.4% balanced accuracy and 0.858 macro F1 with Histogram Gradient Boosting on this CWRU benchmark.
 - Documented dataset provenance, preprocessing assumptions, model limitations and reproducible execution steps.
 
-When using these figures on a CV, state that they are exploratory pooled out-of-fold window metrics from a controlled CWRU laboratory dataset—not evidence of industrial deployment performance.
+
 
 ## Dataset citation
 
