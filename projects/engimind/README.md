@@ -113,11 +113,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 ## Development roadmap
 
-1. Validate hybrid retrieval quality against the lexical baseline and tune embedding/retrieval settings.
-2. Expand the grounded-answer evaluation dataset and add citation-support metrics.
-3. Connect allowlisted engineering tools to the assistant safely.
-4. Improve conversation persistence, workspace controls and export.
-5. Complete Docker, security testing, benchmarks and technical documentation.
+The MVP already includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Remaining validation priorities are to grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, compare lexical and semantic retrieval on a representative corpus, and complete a security review before any public deployment.
 
 ## Design documents
 
