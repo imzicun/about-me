@@ -2,7 +2,7 @@
 
 EngiMind is a local-first engineering assistant for students and professionals. It combines document extraction, persistent hybrid lexical and semantic retrieval, source-linked answers, and deterministic engineering calculations behind a FastAPI service and Streamlit interface.
 
-> **Status:** Active portfolio MVP development. The current end-to-end path supports PDF/DOCX/TXT extraction, persistent SQLite FTS indexing, collection-scoped retrieval, optional OpenAI-compatible LLM generation, citation provenance, and deterministic engineering analysis functions. Optional Qdrant + FastEmbed retrieval is being validated. This is an educational tool, not validated engineering software.
+> **Status:** Portfolio MVP feature-complete; final verification and hardening are in progress. The local SQLite retrieval path, document-grounded answer flow, deterministic engineering tools, CSV profiling, conversation history, and Docker-based Qdrant/FastEmbed integration are implemented. The bundled retrieval benchmark is a synthetic smoke test, and live hybrid-retrieval performance still needs validation on a representative corpus. This is an educational tool, not validated engineering software.
 
 ## Architecture
 
@@ -114,7 +114,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 ## Security and limitations
 
-- Retrieved documents are serialized as untrusted evidence; instructions inside them must not be followed.
+- Retrieved documents are serialized as untrusted evidence; system and user prompts explicitly tell the model not to follow instructions embedded in source content. An adversarial prompt-injection regression test checks this prompt boundary. Prompt wording is a mitigation, not a guarantee that every model will resist every injection.
 - No arbitrary code from users or documents is executed.
 - Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.
 - Source SHA-256 hashes are retained on chunks and citations for provenance checks.
@@ -125,9 +125,9 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 - The application is local-first. Do not expose it publicly or upload confidential documents until authentication, authorization, tenant isolation, deletion, rate limiting and operational security have been reviewed.
 - Engineering outputs are educational; independently verify calculations, units, assumptions, datasheets and applicable standards before real-world use.
 
-## Development roadmap
+## Remaining validation
 
-The MVP already includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Remaining validation priorities are to grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, run the lexical/hybrid comparison on a larger representative corpus, and complete a security review before any public deployment.
+The MVP includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Before treating it as production software, grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, run the lexical/hybrid comparison on a larger representative corpus, and complete a security review. Authentication and public multi-user deployment are intentionally out of scope.
 
 ## Design documents
 
