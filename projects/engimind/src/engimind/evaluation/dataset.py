@@ -24,7 +24,9 @@ def load_jsonl(path: Path) -> list[dict[str, object]]:
         if not isinstance(expected, list) or not all(
             isinstance(item, str) and item.strip() for item in expected
         ):
-            raise ValueError(f"Line {line_number} expected_chunk_ids must be a list of non-empty strings")
+            raise ValueError(
+                f"Line {line_number} expected_chunk_ids must be a list of non-empty strings"
+            )
         if len(expected) != len(set(expected)):
             raise ValueError(f"Line {line_number} expected_chunk_ids must be unique")
         if not isinstance(answerable, bool):
@@ -32,7 +34,9 @@ def load_jsonl(path: Path) -> list[dict[str, object]]:
         if answerable and not expected:
             raise ValueError(f"Line {line_number} answerable records need expected_chunk_ids")
         if not answerable and expected:
-            raise ValueError(f"Line {line_number} unanswerable records must have no expected_chunk_ids")
+            raise ValueError(
+                f"Line {line_number} unanswerable records must have no expected_chunk_ids"
+            )
         record["answerable"] = answerable
         records.append(record)
     if not records:
