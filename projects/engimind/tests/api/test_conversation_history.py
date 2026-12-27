@@ -78,3 +78,27 @@ def test_conversation_history_does_not_leak_between_collections(tmp_path):
     )
     assert listing.status_code == 200
     assert listing.json()["conversations"] == []
+
+
+def test_csv_export_neutralises_formula_like_user_text(tmp_path):
+    client = TestClient(create_app(settings=Settings(data_dir=tmp_path, max_upload_bytes=10000)))
+    payload = {
+        "question": "=1+1",
+        "workspace": "student",
+        "collection_id": "control",
+        "tool_invocation": {
+            "tool_name": "voltage_divider",
+            "arguments": {"v_in": 12.0, "r_top": 1000.0, "r_bottom": 1000.0},
+        },
+    }
+    response = client.post("/chat", json=payload)
+    assert response.status_code == 200
+    conversation_id = response.json()["conversation_id"]
+
+    export = client.get(
+        f"/conversations/{conversation_id}/export",
+        params={"workspace": "student", "collection_id": "control", "format": "csv"},
+    )
+    assert export.status_code == 200
+    assert "'=1+1" in export.text
+    assert "\\n=1+1" not in export.text
