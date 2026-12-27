@@ -41,6 +41,26 @@ class QdrantStore:
             self.client.upsert(collection_name=self.collection_name, points=points, wait=True)
         return len(points)
 
+    def delete_document(self, collection_id: str, document_id: str) -> bool:
+        selector = models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="collection_id",
+                    match=models.MatchValue(value=collection_id),
+                ),
+                models.FieldCondition(
+                    key="document_id",
+                    match=models.MatchValue(value=document_id),
+                ),
+            ]
+        )
+        self.client.delete(
+            collection_name=self.collection_name,
+            points_selector=models.FilterSelector(filter=selector),
+            wait=True,
+        )
+        return True
+
     def search(self, vector: list[float], limit: int = 5, collection_id: str | None = None):
         if len(vector) != self.vector_size:
             raise ValueError(f"Query vector must have {self.vector_size} dimensions")
