@@ -18,6 +18,8 @@ I enjoy building things that combine mechanical design, electronics, and code â€
 
 An end-to-end Python project combining simulated motor telemetry with the CWRU bearing vibration benchmark. Includes signal feature extraction, group-aware model evaluation and an interactive Streamlit dashboard.
 
+![Predictive maintenance dashboard screenshots](projects/ai-predictive-maintenance/assets/dashboard-showcase.jpg)
+
 > The included data is synthetic; this is an educational portfolio project, not a validated industrial diagnostic system.
 
 Currently building robotics-focused projects and preparing for a future in advanced engineering environments.
