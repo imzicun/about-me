@@ -8,6 +8,14 @@ from fastapi.responses import Response
 router = APIRouter(prefix="/conversations", tags=["conversation history"])
 
 
+def _spreadsheet_safe(value: object) -> str:
+    """Neutralise formula-like values before placing user text in CSV exports."""
+    text = str(value)
+    if text.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + text
+    return text
+
+
 def _scoped_messages(request: Request, conversation_id: str, workspace: str, collection_id: str):
     scoped_collection = f"{workspace}:{collection_id}"
     messages = request.app.state.conversation_store.get_messages(
@@ -77,8 +85,8 @@ def export_conversation(
                     message["created_at"],
                     message["workspace"],
                     message["collection_id"],
-                    message["question"],
-                    response_data.get("answer", ""),
+                    _spreadsheet_safe(message["question"]),
+                    _spreadsheet_safe(response_data.get("answer", "")),
                     response_data.get("answer_status", ""),
                 ]
             )
