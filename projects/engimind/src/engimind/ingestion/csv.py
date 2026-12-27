@@ -22,7 +22,15 @@ def inspect_csv(path: Path, *, max_rows: int = 100_000) -> CsvProfile:
 
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as source:
-            header = next(csv.reader(source), None)
+            reader = csv.reader(source)
+            header = next(reader, None)
+            if header:
+                for row_number, row in enumerate(reader, start=2):
+                    if row and len(row) != len(header):
+                        raise ValueError(
+                            f"CSV parse error on row {row_number}: "
+                            "field count does not match the header"
+                        )
     except UnicodeDecodeError as exc:
         raise ValueError("CSV files must use UTF-8 encoding") from exc
     except OSError as exc:
