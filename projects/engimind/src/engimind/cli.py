@@ -38,7 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
 def _build_hybrid_retriever(settings: Settings, index: SQLiteDocumentIndex):
     if not settings.vector_search_enabled:
         raise ValueError(
-            "Hybrid evaluation requires ENGIMIND_VECTOR_SEARCH_ENABLED=true and a running Qdrant service"
+            "Hybrid evaluation requires ENGIMIND_VECTOR_SEARCH_ENABLED=true "
+            "and a running Qdrant service"
         )
     vectors = QdrantStore(
         settings.qdrant_url,
