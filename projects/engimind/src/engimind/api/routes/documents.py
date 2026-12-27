@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Annotated
 from tempfile import NamedTemporaryFile
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
@@ -11,9 +12,9 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 @router.post("")
 async def upload_document(
     request: Request,
-    workspace: str = Form(...),
-    collection_id: str = Form(...),
-    file: UploadFile = File(...),
+    workspace: Annotated[str, Form()],
+    collection_id: Annotated[str, Form()],
+    file: Annotated[UploadFile, File()],
 ):
     if workspace not in {"student", "professional"}:
         raise HTTPException(status_code=422, detail="Unsupported workspace")
