@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     embedding_dimensions: int = Field(default=384, gt=0)
     qdrant_url: str = "http://localhost:6333"
     qdrant_collection: str = "engimind"
+    api_key: SecretStr | None = None
     llm_base_url: str | None = None
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
