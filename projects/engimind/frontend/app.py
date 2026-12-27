@@ -78,6 +78,44 @@ with st.sidebar.expander("This session's documents"):
             except httpx.HTTPError as exc:
                 st.error(f"Document deletion failed: {exc}")
 
+with st.expander("Analyse engineering CSV data"):
+    csv_upload = st.file_uploader(
+        "Upload sensor or experiment data",
+        type=["csv"],
+        key="csv-analysis-upload",
+        help="CSV is analysed separately and is not added to the document retrieval index.",
+    )
+    if st.button("Profile CSV data", disabled=csv_upload is None):
+        try:
+            response = httpx.post(
+                f"{API_URL}/analysis/csv",
+                files={
+                    "file": (
+                        csv_upload.name,
+                        csv_upload.getvalue(),
+                        csv_upload.type or "text/csv",
+                    )
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            profile = response.json()
+            st.success(
+                f"Analysed {profile['row_count']} rows across "
+                f"{len(profile['columns'])} columns."
+            )
+            st.write("Numeric channel statistics")
+            if profile["numeric_columns"]:
+                st.dataframe(profile["numeric_columns"], use_container_width=True)
+            else:
+                st.info("No numeric columns were detected.")
+            st.write("Missing values by column")
+            st.json(profile["missing_values"])
+        except httpx.HTTPStatusError as exc:
+            st.error(exc.response.text)
+        except httpx.HTTPError as exc:
+            st.error(f"CSV analysis failed: {exc}")
+
 st.header(f"{workspace_label} workspace")
 st.write(
     "Ask questions about your indexed engineering material. "
