@@ -1,0 +1,10 @@
+Synthetic demonstration notes — not a real course handout or engineering standard.
+
+PID control basics
+A proportional controller produces a control signal proportional to the current error. Increasing proportional gain generally increases the response speed but can increase overshoot and sensitivity to measurement noise.
+
+Integral action accumulates error over time. It can remove steady-state error for suitable stable systems, but excessive integral gain can cause oscillation and integrator windup.
+
+Derivative action responds to the rate of change of error. It can add damping and reduce overshoot in some systems, but it is sensitive to high-frequency measurement noise.
+
+For a first-order plant with gain K and time constant tau, the unit-step response is y(t) = K(1 - exp(-t/tau)). The time constant is the time required to reach approximately 63.2 percent of the final value for a positive unit-step response.
