@@ -116,6 +116,80 @@ with st.expander("Analyse engineering CSV data"):
         except httpx.HTTPError as exc:
             st.error(f"CSV analysis failed: {exc}")
 
+
+with st.sidebar.expander("Conversation history"):
+    history_items = []
+    try:
+        history_response = httpx.get(
+            f"{API_URL}/conversations",
+            params={"workspace": workspace, "collection_id": collection_id, "limit": 50},
+            timeout=15,
+        )
+        history_response.raise_for_status()
+        history_items = history_response.json().get("conversations", [])
+    except httpx.HTTPError as exc:
+        st.error(f"Could not load conversation history: {exc}")
+
+    if history_items:
+        selected_history_id = st.selectbox(
+            "Saved conversations",
+            options=[item["conversation_id"] for item in history_items],
+            format_func=lambda identifier: next(
+                (
+                    f"{item['last_question'][:65]} · {item['message_count']} messages"
+                    for item in history_items
+                    if item["conversation_id"] == identifier
+                ),
+                identifier,
+            ),
+            key="engimind-history-selection",
+        )
+        if st.button("Load conversation", key="load-engimind-history"):
+            st.session_state.engimind_view_history_id = selected_history_id
+    else:
+        st.caption("No saved conversations in this collection yet.")
+
+if st.session_state.get("engimind_view_history_id"):
+    history_id = st.session_state.engimind_view_history_id
+    with st.expander("Saved conversation", expanded=True):
+        try:
+            detail_response = httpx.get(
+                f"{API_URL}/conversations/{history_id}",
+                params={"workspace": workspace, "collection_id": collection_id},
+                timeout=15,
+            )
+            detail_response.raise_for_status()
+            history_messages = detail_response.json()["messages"]
+            for message in history_messages:
+                st.markdown(f"**You:** {message['question']}")
+                st.markdown(message["response"]["answer"])
+                st.caption(message["created_at"])
+                st.divider()
+
+            export_format = st.selectbox(
+                "Export format",
+                ["json", "csv"],
+                key="engimind-export-format",
+            )
+            export_response = httpx.get(
+                f"{API_URL}/conversations/{history_id}/export",
+                params={
+                    "workspace": workspace,
+                    "collection_id": collection_id,
+                    "format": export_format,
+                },
+                timeout=15,
+            )
+            export_response.raise_for_status()
+            st.download_button(
+                "Download conversation",
+                data=export_response.content,
+                file_name=f"engimind-{history_id}.{export_format}",
+                mime="application/json" if export_format == "json" else "text/csv",
+            )
+        except httpx.HTTPError as exc:
+            st.error(f"Could not load or export conversation: {exc}")
+
 st.header(f"{workspace_label} workspace")
 st.write(
     "Ask questions about your indexed engineering material. "
