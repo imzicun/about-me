@@ -56,3 +56,50 @@ def test_all_unanswerable_dataset_reports_zero_retrieval_scores():
     assert result["unanswerable_queries"] == 1
     assert result["recall_at_k"] == 0.0
     assert result["mean_reciprocal_rank"] == 0.0
+
+
+class EmptyRetriever:
+    def search(self, collection_id, query, limit=5):
+        return []
+
+
+def test_runner_reports_empty_results_and_unanswerable_retrieval_rate():
+    records = [
+        {
+            "question": "What is PID?",
+            "collection_id": "control",
+            "expected_chunk_ids": ["relevant-1"],
+            "answerable": True,
+        },
+        {
+            "question": "What is the motor rated torque?",
+            "collection_id": "control",
+            "expected_chunk_ids": [],
+            "answerable": False,
+        },
+    ]
+    result = evaluate_retriever(FakeRetriever(), records, k=2)
+    assert result["retrieved_queries"] == 2
+    assert result["empty_result_rate"] == 0.0
+    assert result["unanswerable_retrieval_rate"] == 1.0
+
+
+def test_empty_retriever_reports_all_queries_without_hits():
+    records = [
+        {
+            "question": "What is PID?",
+            "collection_id": "control",
+            "expected_chunk_ids": ["relevant-1"],
+            "answerable": True,
+        },
+        {
+            "question": "Unknown specification?",
+            "collection_id": "control",
+            "expected_chunk_ids": [],
+            "answerable": False,
+        },
+    ]
+    result = evaluate_retriever(EmptyRetriever(), records, k=2)
+    assert result["retrieved_queries"] == 0
+    assert result["empty_result_rate"] == 1.0
+    assert result["unanswerable_retrieval_rate"] == 0.0
