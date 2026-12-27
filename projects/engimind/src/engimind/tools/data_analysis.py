@@ -6,11 +6,11 @@ MAX_DATA_SAMPLES = 100_000
 
 
 def describe_numeric_data(values: list[float]) -> ToolResult:
+    if len(values) > MAX_DATA_SAMPLES:
+        raise ValueError(f"Numeric data analysis is limited to {MAX_DATA_SAMPLES} values")
     data = np.asarray(values, dtype=float)
     if data.ndim != 1 or data.size == 0:
         raise ValueError("At least one numeric value is required")
-    if data.size > MAX_DATA_SAMPLES:
-        raise ValueError(f"Numeric data analysis is limited to {MAX_DATA_SAMPLES} values")
     if not np.isfinite(data).all():
         raise ValueError("Values must all be finite")
     return ToolResult(
