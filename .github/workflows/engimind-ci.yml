@@ -44,6 +44,7 @@ jobs:
       - name: Smoke test Docker Compose services
         run: |
           cp .env.example .env
+          echo 'ENGIMIND_API_KEY=ci-smoke-test-key' >> .env
           docker compose up --build --detach
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8000/health; then
@@ -56,6 +57,13 @@ jobs:
             sleep 2
           done
           curl --fail --silent http://127.0.0.1:8501/_stcore/health
+          if curl --fail --silent "http://127.0.0.1:8000/conversations?workspace=student&collection_id=ci"; then
+            echo "Protected API endpoint unexpectedly allowed an unauthenticated request"
+            exit 1
+          fi
+          curl --fail --silent \
+            --header "x-api-key: ci-smoke-test-key" \
+            "http://127.0.0.1:8000/conversations?workspace=student&collection_id=ci"
 
       - name: Stop Docker Compose services
         if: always()
