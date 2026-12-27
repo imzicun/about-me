@@ -1,7 +1,7 @@
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
 
 from engimind.ingestion.service import ingest_path_with_chunks
 
@@ -19,6 +19,7 @@ async def upload_document(
         raise HTTPException(status_code=422, detail="Unsupported workspace")
     if not collection_id.strip():
         raise HTTPException(status_code=422, detail="collection_id must not be blank")
+    scoped_collection = f"{workspace}:{collection_id}"
     settings = request.app.state.settings
     content = await file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
@@ -33,7 +34,7 @@ async def upload_document(
             result, chunks = ingest_path_with_chunks(
                 Path(temporary.name),
                 workspace=workspace,
-                collection_id=collection_id,
+                collection_id=scoped_collection,
             )
             request.app.state.document_index.add_chunks(chunks)
         except (ValueError, OSError) as exc:
@@ -42,11 +43,24 @@ async def upload_document(
 
 
 @router.delete("/{document_id}")
-def delete_document(document_id: str, collection_id: str, request: Request):
+def delete_document(
+    document_id: str,
+    request: Request,
+    collection_id: str,
+    workspace: str = Query(...),
+):
+    if workspace not in {"student", "professional"}:
+        raise HTTPException(status_code=422, detail="Unsupported workspace")
     if not collection_id.strip():
         raise HTTPException(status_code=422, detail="collection_id must not be blank")
+    scoped_collection = f"{workspace}:{collection_id}"
     deleted = request.app.state.document_index.delete_document(
-        collection_id,
+        scoped_collection,
         document_id,
     )
-    return {"document_id": document_id, "collection_id": collection_id, "deleted_chunks": deleted}
+    return {
+        "document_id": document_id,
+        "collection_id": collection_id,
+        "workspace": workspace,
+        "deleted_chunks": deleted,
+    }
