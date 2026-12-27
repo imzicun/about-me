@@ -127,7 +127,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 ## Development roadmap
 
-The MVP already includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Remaining validation priorities are to grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, compare lexical and semantic retrieval on a representative corpus, and complete a security review before any public deployment.
+The MVP already includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Remaining validation priorities are to grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, run the lexical/hybrid comparison on a larger representative corpus, and complete a security review before any public deployment.
 
 ## Design documents
 
