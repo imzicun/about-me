@@ -7,6 +7,10 @@ def test_filename_label_mapping():
     assert label_from_filename("IR007_1.mat") == "inner_race"
     assert label_from_filename("B007_0.mat") == "ball"
     assert label_from_filename("OR007@6_0.mat") == "outer_race"
+    assert label_from_filename("IR014_3.mat") == "inner_race"
+    assert label_from_filename("B021_2.mat") == "ball"
+    assert label_from_filename("OR021@6_3.mat") == "outer_race"
+    assert label_from_filename("Normal_3.mat") == "healthy"
 
 def test_unknown_filename_is_rejected():
     with pytest.raises(ValueError, match="Cannot infer"):
