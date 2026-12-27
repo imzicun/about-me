@@ -10,11 +10,17 @@ Use original Case Western Reserve University (CWRU) Bearing Data Center files:
 
 CWRU documents normal bearings and seeded single-point defects. Its recordings include drive-end and fan-end vibration and motor RPM. Drive-end recordings are available at 12 kHz and 48 kHz, depending on experiment. Consult the source pages for test conditions and sampling rates.
 
-## Download a balanced starting set
+## Automated download (recommended)
 
-Download at least two independent recordings per class from the 48 kHz official pages. The original downloads use numeric filenames. For the small example set below, rename local copies as follows:
+From the project root, run:
 
-| Original CWRU file | Rename local copy to | Label |
+    python scripts/download_cwru.py
+
+The script downloads eight original MAT files from the official CWRU file host and saves them under data/raw/cwru/ with descriptive local names. It prints each file's size and SHA-256 checksum. Existing files are kept unless you pass --force.
+
+The mapping used by the script is:
+
+| Original CWRU file | Local filename | Label |
 | --- | --- | --- |
 | 97.mat | Normal_0.mat | healthy |
 | 98.mat | Normal_1.mat | healthy |
@@ -25,23 +31,29 @@ Download at least two independent recordings per class from the 48 kHz official 
 | 135.mat | OR007@6_0.mat | outer_race |
 | 136.mat | OR007@6_1.mat | outer_race |
 
-The normal baseline page labels the first two recordings Normal_0 and Normal_1. The 48 kHz drive-end fault page lists the corresponding fault recordings; check the official tables if you choose different loads or defect sizes. Keep a note of the original numeric IDs alongside renamed copies.
+These are original numeric file IDs; local filenames are only aliases used by this project's label parser. Verify the source tables if you change the selected records or operating loads.
 
-Put files in data/raw/cwru/. Raw MAT files are excluded from Git; do not commit the original data.
+Raw MAT files are excluded from Git; do not commit the original data.
+
+## Manual download
+
+Alternatively, download the same files from the official source pages and rename them according to the table above. Keep a note of original IDs and source conditions.
 
 ## Extract features
 
-For 48 kHz files:
+The selected sample recordings are intended for the 48 kHz drive-end workflow:
 
     motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 48000
 
-For 12 kHz recordings, use --sample-rate 12000 and store the output separately.
+Do not mix 12 kHz and 48 kHz recordings in one processing run. If you use a 12 kHz group, process it separately with --sample-rate 12000 and write to a separate output CSV.
 
 The pipeline extracts overlapping 2,048-sample drive-end vibration windows with 50% overlap. Features include RMS, standard deviation, peak-to-peak amplitude, skewness, kurtosis, crest factor, spectral centroid, dominant frequency and spectral bandwidth.
 
 ## Evaluation
 
 Windows from one recording are correlated. Do not randomly split windows from the same recording across train and test sets. The dashboard uses StratifiedGroupKFold with source_file as the group so complete recordings are held out. For stronger research, hold out operating loads, defect diameters or entire experimental conditions.
+
+With only two recordings per class, group-aware cross-validation is a small-sample demonstration, not a definitive benchmark. Report the exact files and split configuration, and avoid presenting a single score as evidence of industrial readiness.
 
 ## Provenance and limitations
 
