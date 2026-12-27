@@ -2,7 +2,7 @@
 
 EngiMind is a local-first engineering assistant for students and professionals. It combines document extraction, persistent hybrid lexical and semantic retrieval, source-linked answers, and deterministic engineering calculations behind a FastAPI service and Streamlit interface.
 
-> **Status:** Active portfolio MVP development. The current end-to-end path supports PDF/DOCX/TXT extraction, persistent SQLite FTS indexing, collection-scoped retrieval, optional OpenAI-compatible LLM generation, citation provenance, and engineering analysis functions. Semantic vector retrieval, complete evaluation, and production hardening remain in progress. This is an educational tool, not validated engineering software.
+> **Status:** Active portfolio MVP development. The current end-to-end path supports PDF/DOCX/TXT extraction, persistent SQLite FTS indexing, collection-scoped retrieval, optional OpenAI-compatible LLM generation, citation provenance, and deterministic engineering analysis functions. Optional Qdrant + FastEmbed retrieval is being validated. This is an educational tool, not validated engineering software.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ EngiMind is a local-first engineering assistant for students and professionals. 
 - **API:** FastAPI with typed Pydantic request and response schemas.
 - **Ingestion:** PyMuPDF, python-docx and text extraction, with source metadata retained.
 - **Chunking:** deterministic overlapping text chunks with document/page identity.
-- **Persistence and retrieval:** SQLite FTS5 local index, scoped by collection. Optional Qdrant + FastEmbed vector retrieval can be enabled with Docker Compose; the default local mode uses SQLite FTS5.
+- **Persistence and retrieval:** SQLite FTS5 local index, scoped by collection. Optional Qdrant + FastEmbed dense retrieval is available through Docker Compose.
 - **LLM:** optional OpenAI-compatible chat-completions adapter configured through environment variables.
 - **Citations:** assembled from retrieved chunk metadata; the model cannot create source IDs.
 - **Engineering tools:** deterministic first-order system response, voltage divider, FFT signal analysis and numeric descriptive statistics.
@@ -20,10 +20,12 @@ EngiMind is a local-first engineering assistant for students and professionals. 
 
 Requires Python 3.11+.
 
+### Local development (SQLite retrieval)
+
     cd projects/engimind
     python -m venv .venv
     source .venv/bin/activate  # Windows: .venv\Scripts\activate
-    docker compose up --build\n\nFor local Python-only semantic embeddings, install the optional extra:\n\n    pip install -e ".[dev,embeddings]"
+    pip install -e ".[dev]"
     cp .env.example .env
     uvicorn engimind.api.app:app --reload
 
@@ -34,9 +36,13 @@ In another terminal:
 
 Open the UI at http://localhost:8501 and API docs at http://localhost:8000/docs.
 
-To run the full Qdrant + FastEmbed stack with Docker:
+### Docker (Qdrant + FastEmbed)
 
-    pip install -e ".[dev,embeddings]"
+    cd projects/engimind
+    cp .env.example .env
+    docker compose up --build
+
+The Compose stack starts Qdrant, the FastAPI backend and Streamlit frontend. The first FastEmbed startup may download its model.
 
 ## Configure an LLM
 
@@ -52,7 +58,9 @@ The provider must expose the /chat/completions endpoint. Without LLM configurati
 
 - GET /health — service health.
 - POST /documents — multipart upload with workspace, collection_id and file fields. Supported extensions: PDF, DOCX, TXT.
-- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Messages are persisted locally.\n- POST /tools/run — invoke an allowlisted deterministic engineering tool with typed JSON arguments.\n- DELETE /documents/{document_id} — remove a document's chunks from a specified workspace collection.
+- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Messages are persisted locally.
+- POST /tools/run — invoke an allowlisted deterministic engineering tool with typed JSON arguments.
+- DELETE /documents/{document_id} — remove a document's chunks from a specified workspace collection.
 
 ## Engineering tools
 
@@ -76,7 +84,9 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 - Retrieved documents are serialized as untrusted evidence; instructions inside them must not be followed.
 - No arbitrary code from users or documents is executed.
-- Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.\n- Source SHA-256 hashes are retained on chunks and citations for provenance checks.\n- Conversation history is stored in the local SQLite database and should be treated as user data.
+- Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.
+- Source SHA-256 hashes are retained on chunks and citations for provenance checks.
+- Conversation history is stored in the local SQLite database and should be treated as user data.
 - Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
 - Scanned PDFs need OCR, which is not currently enabled.
 - The Docker Compose enables FastEmbed and Qdrant hybrid retrieval. The non-Docker default remains SQLite FTS5 unless ENGIMIND_VECTOR_SEARCH_ENABLED=true is configured.
@@ -85,11 +95,11 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 ## Development roadmap
 
-1. Validate hybrid retrieval quality against the lexical baseline and tune the embedding/retrieval settings.
+1. Validate hybrid retrieval quality against the lexical baseline and tune embedding/retrieval settings.
 2. Expand the grounded-answer evaluation dataset and add citation-support metrics.
-4. Connect allowlisted engineering tools to the assistant safely.
-5. Add conversation persistence, richer workspaces and export.
-6. Complete Docker, security testing, benchmarks and technical documentation.
+3. Connect allowlisted engineering tools to the assistant safely.
+4. Improve conversation persistence, workspace controls and export.
+5. Complete Docker, security testing, benchmarks and technical documentation.
 
 ## Design documents
 
