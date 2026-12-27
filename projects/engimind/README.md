@@ -1,6 +1,6 @@
 # EngiMind — Engineering Intelligence Platform
 
-EngiMind is a local-first engineering assistant for students and professionals. It combines document extraction, persistent full-text retrieval, source-linked answers, and deterministic engineering calculations behind a FastAPI service and Streamlit interface.
+EngiMind is a local-first engineering assistant for students and professionals. It combines document extraction, persistent hybrid lexical and semantic retrieval, source-linked answers, and deterministic engineering calculations behind a FastAPI service and Streamlit interface.
 
 > **Status:** Active portfolio MVP development. The current end-to-end path supports PDF/DOCX/TXT extraction, persistent SQLite FTS indexing, collection-scoped retrieval, optional OpenAI-compatible LLM generation, citation provenance, and engineering analysis functions. Semantic vector retrieval, complete evaluation, and production hardening remain in progress. This is an educational tool, not validated engineering software.
 
@@ -10,7 +10,7 @@ EngiMind is a local-first engineering assistant for students and professionals. 
 - **API:** FastAPI with typed Pydantic request and response schemas.
 - **Ingestion:** PyMuPDF, python-docx and text extraction, with source metadata retained.
 - **Chunking:** deterministic overlapping text chunks with document/page identity.
-- **Persistence and retrieval:** SQLite FTS5 local index, scoped by collection. A Qdrant adapter and optional FastEmbed provider are included as the next semantic-retrieval layer.
+- **Persistence and retrieval:** SQLite FTS5 local index, scoped by collection. Optional Qdrant + FastEmbed vector retrieval can be enabled with Docker Compose; the default local mode uses SQLite FTS5.
 - **LLM:** optional OpenAI-compatible chat-completions adapter configured through environment variables.
 - **Citations:** assembled from retrieved chunk metadata; the model cannot create source IDs.
 - **Engineering tools:** deterministic first-order system response, voltage divider, FFT signal analysis and numeric descriptive statistics.
@@ -23,7 +23,7 @@ Requires Python 3.11+.
     cd projects/engimind
     python -m venv .venv
     source .venv/bin/activate  # Windows: .venv\Scripts\activate
-    pip install -e ".[dev]"
+    docker compose up --build\n\nFor local Python-only semantic embeddings, install the optional extra:\n\n    pip install -e ".[dev,embeddings]"
     cp .env.example .env
     uvicorn engimind.api.app:app --reload
 
@@ -34,7 +34,7 @@ In another terminal:
 
 Open the UI at http://localhost:8501 and API docs at http://localhost:8000/docs.
 
-For semantic embeddings, install the optional extra:
+To run the full Qdrant + FastEmbed stack with Docker:
 
     pip install -e ".[dev,embeddings]"
 
@@ -79,7 +79,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 - Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.\n- Source SHA-256 hashes are retained on chunks and citations for provenance checks.\n- Conversation history is stored in the local SQLite database and should be treated as user data.
 - Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
 - Scanned PDFs need OCR, which is not currently enabled.
-- The current default retrieval is lexical (SQLite FTS5), not semantic. The FastEmbed and Qdrant adapters are not yet wired into the default upload/chat path.
+- The Docker Compose enables FastEmbed and Qdrant hybrid retrieval. The non-Docker default remains SQLite FTS5 unless ENGIMIND_VECTOR_SEARCH_ENABLED=true is configured.
 - The application is local-first. Do not expose it publicly or upload confidential documents until authentication, authorization, tenant isolation, deletion, rate limiting and operational security have been reviewed.
 - Engineering outputs are educational; independently verify calculations, units, assumptions, datasheets and applicable standards before real-world use.
 
