@@ -7,7 +7,10 @@ class FakeRetriever:
         self.chunks = chunks
 
     def search(self, collection_id, query, limit=5):
-        return [{"chunk": chunk, "score": 1.0, "retrieval_method": "lexical"} for chunk in self.chunks]
+        return [
+            {"chunk": chunk, "score": 1.0, "retrieval_method": "lexical"}
+            for chunk in self.chunks
+        ]
 
 
 class FakeLLM:
