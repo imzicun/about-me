@@ -112,7 +112,7 @@ a small smoke-test dataset, not a statistically representative evaluation.
     pytest
     ruff check src tests
 
-CI runs lint, the full test suite, Docker Compose configuration validation, and a Docker image build on the EngiMind feature branch and pull requests.
+CI runs lint, the full test suite, Docker Compose configuration validation, a Docker image build, and a runtime Compose smoke test that checks API/UI health and verifies the configured API-key gate on the EngiMind feature branch and pull requests.
 
 ## Security and limitations
 
