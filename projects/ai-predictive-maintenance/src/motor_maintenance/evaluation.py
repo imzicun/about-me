@@ -122,7 +122,7 @@ def grouped_model_comparison(
                 "held_out_recordings": groups.iloc[test_idx].nunique(),
             })
             if name == "Random Forest" and fold_number == 1:
-                shap_model = estimator[-1]
+                shap_model = estimator
                 shap_background = X_train.copy()
                 shap_explain = X_test.copy()
 
