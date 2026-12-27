@@ -13,11 +13,16 @@ workspace_label = st.sidebar.radio("Workspace", ["Student", "Professional"])
 workspace = workspace_label.lower()
 collection_id = st.sidebar.text_input(
     "Document collection",
-    value="my-engineering-notes",
+    value="demo-control",
     help="Use the same collection name when uploading and asking questions.",
 )
 st.sidebar.markdown("---")
 st.sidebar.caption("Local-first engineering assistant")
+
+if "engimind_documents" not in st.session_state:
+    st.session_state.engimind_documents = []
+if "engimind_conversation_id" not in st.session_state:
+    st.session_state.engimind_conversation_id = None
 
 with st.sidebar.expander("Upload engineering documents", expanded=True):
     uploaded = st.file_uploader("PDF, DOCX or TXT", type=["pdf", "docx", "txt"])
@@ -31,11 +36,37 @@ with st.sidebar.expander("Upload engineering documents", expanded=True):
             )
             response.raise_for_status()
             result = response.json()
+            st.session_state.engimind_documents.append(
+                {
+                    "document_id": result["document"]["document_id"],
+                    "filename": result["document"]["filename"],
+                }
+            )
             st.success(f"Indexed {result['chunks_created']} text chunks.")
             for warning in result.get("warnings", []):
                 st.warning(warning)
         except httpx.HTTPError as exc:
             st.error(f"Document indexing failed: {exc}")
+
+with st.sidebar.expander("This session's documents"):
+    for document in st.session_state.engimind_documents:
+        st.write(document["filename"])
+        if st.button("Remove", key=f"delete-{document['document_id']}"):
+            try:
+                response = httpx.delete(
+                    f"{API_URL}/documents/{document['document_id']}",
+                    params={"workspace": workspace, "collection_id": collection_id},
+                    timeout=20,
+                )
+                response.raise_for_status()
+                st.session_state.engimind_documents = [
+                    item
+                    for item in st.session_state.engimind_documents
+                    if item["document_id"] != document["document_id"]
+                ]
+                st.rerun()
+            except httpx.HTTPError as exc:
+                st.error(f"Document deletion failed: {exc}")
 
 st.header(f"{workspace_label} workspace")
 st.write(
@@ -55,11 +86,13 @@ if st.button("Ask EngiMind", type="primary", disabled=not question.strip()):
                 "question": question,
                 "workspace": workspace,
                 "collection_id": collection_id,
+                "conversation_id": st.session_state.engimind_conversation_id,
             },
             timeout=90,
         )
         response.raise_for_status()
         result = response.json()
+        st.session_state.engimind_conversation_id = result.get("conversation_id")
         st.markdown(result["answer"])
         st.caption(f"Answer status: {result['answer_status']} · Trace: {result['trace_id']}")
         if result.get("citations"):
@@ -72,7 +105,11 @@ if st.button("Ask EngiMind", type="primary", disabled=not question.strip()):
                 )
                 with st.expander(f"{citation['filename']}{location}"):
                     st.write(citation["quoted_text"])
-                    st.caption(f"Document: {citation['document_id']} · Chunk: {citation['chunk_id']}")
+                    st.caption(
+                        f"Document: {citation['document_id']} · Chunk: {citation['chunk_id']}"
+                    )
+                    if citation.get("source_sha256"):
+                        st.code(f"SHA-256: {citation['source_sha256']}")
     except httpx.HTTPStatusError as exc:
         st.error(exc.response.text)
     except httpx.HTTPError as exc:
