@@ -1,5 +1,7 @@
 # AI Predictive Maintenance for Industrial Motors and Bearings
 
+![Dashboard overview, grouped model comparison, confusion matrix and SHAP explanation](assets/dashboard-showcase.jpg)
+
 An end-to-end Python portfolio project exploring condition monitoring through synthetic motor telemetry and the real, publicly available Case Western Reserve University (CWRU) bearing vibration benchmark.
 
 > **Important:** This is an educational research project, not a validated industrial diagnostic product. CWRU recordings are controlled laboratory experiments with seeded defects. Never use these predictions to make real maintenance or safety decisions.
