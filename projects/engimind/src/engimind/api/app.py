@@ -80,7 +80,8 @@ def create_app(
 
     @app.middleware("http")
     async def require_api_key(request: Request, call_next):
-        if request.url.path in {"/health", "/docs", "/openapi.json", "/redoc"} or configured.api_key is None:
+        public_paths = {"/health", "/docs", "/openapi.json", "/redoc"}
+        if request.url.path in public_paths or configured.api_key is None:
             return await call_next(request)
         supplied = request.headers.get("x-api-key", "")
         expected = configured.api_key.get_secret_value()
