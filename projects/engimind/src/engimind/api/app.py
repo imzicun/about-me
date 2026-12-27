@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from engimind import __version__
+from engimind.api.routes.analysis import router as analysis_router
 from engimind.api.routes.chat import router as chat_router
 from engimind.api.routes.documents import router as documents_router
 from engimind.api.routes.tools import router as tools_router
@@ -78,6 +79,7 @@ def create_app(
     app.state.tool_registry = registry
     app.state.conversation_store = history
     app.include_router(documents_router)
+    app.include_router(analysis_router)
     app.include_router(chat_router)
     app.include_router(tools_router)
 
