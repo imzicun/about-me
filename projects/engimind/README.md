@@ -87,7 +87,10 @@ questions, plus the empty-result rate across all questions and the rate at
 which unanswerable questions still return retrieval candidates. The latter
 two are diagnostic retrieval-behaviour measures only: a returned passage is
 not proof that it supports an answer, and these metrics do not measure
-LLM answer correctness or abstention accuracy. Benchmark relevance labels
+LLM answer correctness or abstention accuracy. The evaluation module also
+provides citation-support precision and recall functions for use with
+human-labelled supporting chunk IDs; those functions are not automatically
+reported by the retrieval-only CLI because it does not generate answers. Benchmark relevance labels
 must be curated against the actual indexed corpus; the bundled examples are
 a small smoke-test dataset, not a statistically representative evaluation.
 
