@@ -13,8 +13,8 @@ An end-to-end Python portfolio project exploring condition monitoring through sy
 - Provides a transparent heuristic risk score and command-line inference.
 
 ### CWRU bearing workflow
-- Reads original CWRU MATLAB (.mat) recordings.
-- Extracts overlapping windows from the drive-end vibration channel.
+- Downloads a reproducible eight-file subset of original CWRU MAT recordings using a helper script.
+- Reads original CWRU MATLAB (.mat) recordings and extracts overlapping windows from the drive-end vibration channel.
 - Calculates RMS, standard deviation, peak-to-peak amplitude, skewness, kurtosis, crest factor and frequency-domain features.
 - Preserves source recording IDs for group-aware evaluation.
 - Provides a Streamlit dashboard with class distribution, feature exploration, confusion matrix and feature importance.
@@ -27,7 +27,7 @@ Python 3.10 or later is required.
 ```bash
 python -m venv .venv
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 # macOS/Linux
 source .venv/bin/activate
 
@@ -41,19 +41,18 @@ pytest
 motor-maint train --samples 12000
 ```
 
-## Use the real CWRU bearing dataset
+## Download and process the real CWRU dataset
 
-1. Follow [DATASET.md](DATASET.md) to download original MAT files from the [official CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter/download-data-file).
-2. Put the files in data/raw/cwru/. Do not commit raw data to Git.
-3. Ensure files processed together use the correct common sampling rate. The 48 kHz drive-end fault recordings and normal baseline recordings provide a consistent starting point. Consult the source record details and do not silently mix rates. Consult the source record details and do not silently mix rates.
-
-For a 12 kHz group:
+From the project root:
 
 ```bash
+python scripts/download_cwru.py
 motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 48000
 ```
 
-For 12 kHz files, use --sample-rate 12000 and write to a separate output CSV.
+The downloader retrieves eight original MAT files from the official CWRU file host, stores them locally under data/raw/cwru/, and prints file sizes and SHA-256 checksums. It does not commit raw data to Git. See [DATASET.md](DATASET.md) for the original numeric file IDs, label mapping, source links and methodological limitations.
+
+Do not mix 12 kHz and 48 kHz recordings in one processing run. If you choose 12 kHz files, use --sample-rate 12000 and write to a separate output CSV.
 
 ## Launch the dashboard
 
@@ -84,21 +83,22 @@ This is a prioritisation heuristic, not a calibrated probability of failure or r
 ## Project structure
 
 ```text
+scripts/download_cwru.py             Reproducible original-data downloader
 src/motor_maintenance/data.py       Synthetic telemetry generator
 src/motor_maintenance/model.py      Synthetic model training and inference
 src/motor_maintenance/bearing.py    CWRU MAT ingestion and signal feature extraction
 src/motor_maintenance/cli.py        Command-line interface
 src/motor_maintenance/dashboard.py  Streamlit bearing-health dashboard
-tests/                Automated tests
-DATASET.md            Dataset acquisition and methodology
-artifacts/            Local synthetic model outputs (not committed)
-data/raw/             Downloaded MAT files (not committed)
-data/processed/       Extracted feature CSVs (not committed)
+tests/                              Automated tests
+DATASET.md                          Dataset acquisition and methodology
+artifacts/                           Local synthetic model outputs (not committed)
+data/raw/                            Downloaded MAT files (not committed)
+data/processed/                       Extracted feature CSVs (not committed)
 ```
 
 ## Roadmap
 
-- [ ] Run the full pipeline against a downloaded CWRU subset and record reproducible metrics.
+- [ ] Run the full pipeline against the downloaded CWRU subset and record reproducible metrics.
 - [ ] Compare Random Forest with gradient boosting and simpler signal-threshold baselines.
 - [ ] Evaluate transfer across load, defect size and fault location.
 - [ ] Add SHAP explanations and model calibration.
