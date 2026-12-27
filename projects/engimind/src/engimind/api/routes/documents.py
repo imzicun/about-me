@@ -65,6 +65,9 @@ def delete_document(
         scoped_collection,
         document_id,
     )
+    vector_store = request.app.state.vector_store
+    if vector_store is not None:
+        vector_store.delete_document(scoped_collection, document_id)
     return {
         "document_id": document_id,
         "collection_id": collection_id,
