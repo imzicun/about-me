@@ -1,0 +1,33 @@
+from fastapi.testclient import TestClient
+
+from engimind.api.app import create_app
+from engimind.config import Settings
+from engimind.schemas.documents import DocumentChunk
+from engimind.storage.sqlite_index import SQLiteDocumentIndex
+
+
+def test_delete_document_removes_its_chunks_only_from_selected_collection(tmp_path):
+    index = SQLiteDocumentIndex(tmp_path / "index.sqlite3")
+    index.add_chunks([
+        DocumentChunk(
+            chunk_id="a", document_id="doc-a", filename="a.txt",
+            text="motor bearing", page_number=None, ordinal=0, collection_id="one",
+        ),
+        DocumentChunk(
+            chunk_id="b", document_id="doc-b", filename="b.txt",
+            text="motor bearing", page_number=None, ordinal=0, collection_id="one",
+        ),
+        DocumentChunk(
+            chunk_id="c", document_id="doc-a", filename="a.txt",
+            text="motor bearing", page_number=None, ordinal=0, collection_id="two",
+        ),
+    ])
+    client = TestClient(create_app(
+        settings=Settings(data_dir=tmp_path),
+        document_index=index,
+    ))
+    response = client.delete("/documents/doc-a", params={"collection_id": "one"})
+    assert response.status_code == 200
+    assert response.json()["deleted_chunks"] == 1
+    assert [hit["chunk"].chunk_id for hit in index.search("one", "bearing")] == ["b"]
+    assert [hit["chunk"].chunk_id for hit in index.search("two", "bearing")] == ["c"]
