@@ -96,10 +96,16 @@ if result is not None:
         f"Completed {result['folds']}-fold grouped evaluation across "
         f"{result['source_recordings']} independent recordings."
     )
+    class_recordings = files_per_class.sort_index()
+    recording_summary = ", ".join(
+        f"{fault}: {count}" for fault, count in class_recordings.items()
+    )
     st.info(
-        "With only two recordings per class, each fold trains on one recording "
-        "per class and tests on the other. These results are exploratory and "
-        "sensitive to the particular recordings."
+        f"Independent source recordings per class: {recording_summary}. "
+        "Metrics pool out-of-fold windows; overlapping windows are correlated, "
+        "so the independent recording count—not the window count—is the key "
+        "limitation. Results are exploratory and may be sensitive to the "
+        "recordings and operating conditions represented in this dataset."
     )
 
     summary = result["summary"].copy()
