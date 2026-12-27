@@ -14,5 +14,10 @@ def voltage_divider(v_in: float, r_top: float, r_bottom: float) -> ToolResult:
         inputs={"input_voltage_v": v_in, "r_top_ohm": r_top, "r_bottom_ohm": r_bottom},
         outputs={"voltage_out_v": voltage},
         assumptions=["Ideal resistors", "No load connected to the output"],
-        units={"input_voltage_v": "V", "r_top_ohm": "ohm", "r_bottom_ohm": "ohm", "voltage_out_v": "V"},
+        units={
+            "input_voltage_v": "V",
+            "r_top_ohm": "ohm",
+            "r_bottom_ohm": "ohm",
+            "voltage_out_v": "V",
+        },
     )
