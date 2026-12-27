@@ -8,7 +8,11 @@ from engimind.schemas.documents import DocumentRecord, IngestionResult
 
 def ingest_path(path: Path, *, workspace: str, collection_id: str) -> IngestionResult:
     suffix = path.suffix.lower()
-    media_types = {".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".txt": "text/plain"}
+    media_types = {
+        ".pdf": "application/pdf",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".txt": "text/plain",
+    }
     if suffix not in media_types:
         raise ValueError("Unsupported file type")
     document_id = str(uuid4())
@@ -21,5 +25,20 @@ def ingest_path(path: Path, *, workspace: str, collection_id: str) -> IngestionR
     )
     chunks = []
     for page_number, text in extract_file(path, suffix):
-        chunks.extend(chunk_text(text, document_id=document_id, filename=path.name, page_number=page_number, collection_id=collection_id))
-    return IngestionResult(document=record, chunks_created=len(chunks), warnings=["Scanned PDFs require OCR; OCR is not enabled in this release."] if suffix == ".pdf" and not chunks else [])
+        chunks.extend(
+            chunk_text(
+                text,
+                document_id=document_id,
+                filename=path.name,
+                page_number=page_number,
+                collection_id=collection_id,
+            )
+        )
+    warnings = []
+    if suffix == ".pdf" and not chunks:
+        warnings.append("Scanned PDFs require OCR; OCR is not enabled in this release.")
+    return IngestionResult(
+        document=record,
+        chunks_created=len(chunks),
+        warnings=warnings,
+    )
