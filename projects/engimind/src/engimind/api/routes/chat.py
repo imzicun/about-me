@@ -18,7 +18,15 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         )
     scoped_collection = f"{payload.workspace}:{payload.collection_id}"
     try:
-        return orchestrator.answer(payload.question, scoped_collection)
+        response = orchestrator.answer(payload.question, scoped_collection)
+        conversation_id = request.app.state.conversation_store.save(
+            conversation_id=payload.conversation_id,
+            workspace=payload.workspace,
+            collection_id=scoped_collection,
+            question=payload.question,
+            response=response,
+        )
+        return response.model_copy(update={"conversation_id": conversation_id})
     except Exception as exc:
         logger.exception("Chat request failed")
         raise HTTPException(
