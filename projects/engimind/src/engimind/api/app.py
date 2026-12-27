@@ -7,6 +7,7 @@ from engimind.api.routes.tools import router as tools_router
 from engimind.config import Settings, get_settings
 from engimind.llm.orchestrator import AnswerOrchestrator
 from engimind.llm.provider import OpenAICompatibleProvider
+from engimind.storage.conversations import SQLiteConversationStore
 from engimind.storage.sqlite_index import SQLiteDocumentIndex
 from engimind.tools.circuits import voltage_divider
 from engimind.tools.control import analyse_first_order_system
@@ -20,9 +21,13 @@ def create_app(
     orchestrator=None,
     document_index=None,
     tool_registry=None,
+    conversation_store=None,
 ) -> FastAPI:
     configured = settings or get_settings()
     index = document_index or SQLiteDocumentIndex(
+        configured.data_dir / "engimind.sqlite3"
+    )
+    history = conversation_store or SQLiteConversationStore(
         configured.data_dir / "engimind.sqlite3"
     )
     if orchestrator is None and configured.llm_base_url and configured.llm_model:
@@ -47,6 +52,7 @@ def create_app(
     app.state.orchestrator = orchestrator
     app.state.document_index = index
     app.state.tool_registry = registry
+    app.state.conversation_store = history
     app.include_router(documents_router)
     app.include_router(chat_router)
     app.include_router(tools_router)
