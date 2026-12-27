@@ -18,7 +18,10 @@ class QdrantStore:
         if not self.client.collection_exists(collection_name):
             self.client.create_collection(
                 collection_name=collection_name,
-                vectors_config=models.VectorParams(size=vector_size, distance=models.Distance.COSINE),
+                vectors_config=models.VectorParams(
+                    size=vector_size,
+                    distance=models.Distance.COSINE,
+                ),
             )
 
     def upsert(self, chunks: list[DocumentChunk], vectors: list[list[float]]) -> int:
@@ -45,9 +48,11 @@ class QdrantStore:
             raise ValueError("limit must be between 1 and 100")
         query_filter = None
         if collection_id:
-            query_filter = models.Filter(
-                must=[models.FieldCondition(key="collection_id", match=models.MatchValue(value=collection_id))]
+            condition = models.FieldCondition(
+                key="collection_id",
+                match=models.MatchValue(value=collection_id),
             )
+            query_filter = models.Filter(must=[condition])
         hits = self.client.query_points(
             collection_name=self.collection_name,
             query=vector,
