@@ -1,0 +1,2 @@
+{"id":"pid-001","question":"What does proportional gain do in a PID controller?","collection_id":"control-demo","expected_chunk_ids":["pid-basics-1"],"answerable":true}
+{"id":"pid-002","question":"What is the rated torque of this motor?","collection_id":"control-demo","expected_chunk_ids":[],"answerable":false}
