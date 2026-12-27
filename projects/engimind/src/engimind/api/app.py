@@ -7,6 +7,9 @@ from engimind.api.routes.tools import router as tools_router
 from engimind.config import Settings, get_settings
 from engimind.llm.orchestrator import AnswerOrchestrator
 from engimind.llm.provider import OpenAICompatibleProvider
+from engimind.retrieval.embeddings import FastEmbedProvider
+from engimind.retrieval.hybrid import HybridRetriever
+from engimind.retrieval.qdrant_store import QdrantStore
 from engimind.storage.conversations import SQLiteConversationStore
 from engimind.storage.sqlite_index import SQLiteDocumentIndex
 from engimind.tools.circuits import voltage_divider
@@ -22,6 +25,8 @@ def create_app(
     document_index=None,
     tool_registry=None,
     conversation_store=None,
+    vector_store=None,
+    embedding_provider=None,
 ) -> FastAPI:
     configured = settings or get_settings()
     index = document_index or SQLiteDocumentIndex(
@@ -30,9 +35,25 @@ def create_app(
     history = conversation_store or SQLiteConversationStore(
         configured.data_dir / "engimind.sqlite3"
     )
+
+    vectors = vector_store
+    embeddings = embedding_provider
+    if vectors is None and configured.vector_search_enabled:
+        vectors = QdrantStore(
+            configured.qdrant_url,
+            configured.qdrant_collection,
+            vector_size=configured.embedding_dimensions,
+        )
+    if embeddings is None and configured.vector_search_enabled:
+        embeddings = FastEmbedProvider(configured.embedding_model)
+
+    retriever = index
+    if vectors is not None and embeddings is not None:
+        retriever = HybridRetriever(index, vectors, embeddings)
+
     if orchestrator is None and configured.llm_base_url and configured.llm_model:
         orchestrator = AnswerOrchestrator(
-            index,
+            retriever,
             OpenAICompatibleProvider(configured),
         )
 
@@ -51,6 +72,9 @@ def create_app(
     app.state.settings = configured
     app.state.orchestrator = orchestrator
     app.state.document_index = index
+    app.state.vector_store = vectors
+    app.state.embedding_provider = embeddings
+    app.state.retriever = retriever
     app.state.tool_registry = registry
     app.state.conversation_store = history
     app.include_router(documents_router)
@@ -59,7 +83,12 @@ def create_app(
 
     @app.get("/health", tags=["system"])
     def health() -> dict[str, str]:
-        return {"status": "ok", "service": "engimind", "version": __version__}
+        return {
+            "status": "ok",
+            "service": "engimind",
+            "version": __version__,
+            "vector_search": "enabled" if vectors is not None and embeddings is not None else "disabled",
+        }
 
     return app
 
