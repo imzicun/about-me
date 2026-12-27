@@ -110,7 +110,7 @@ a small smoke-test dataset, not a statistically representative evaluation.
     pytest
     ruff check src tests
 
-CI runs the lint and test suite on the EngiMind feature branch and pull requests.
+CI runs lint, the full test suite, Docker Compose configuration validation, and a Docker image build on the EngiMind feature branch and pull requests.
 
 ## Security and limitations
 
