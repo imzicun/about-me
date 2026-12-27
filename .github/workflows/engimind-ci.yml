@@ -36,3 +36,23 @@ jobs:
           docker compose config --quiet
       - name: Build Docker image
         run: docker build --tag engimind:ci .
+
+      - name: Smoke test Docker Compose services
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker compose logs
+              exit 1
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8501/_stcore/health
+
+      - name: Stop Docker Compose services
+        if: always()
+        run: docker compose down --volumes
