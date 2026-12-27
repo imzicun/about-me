@@ -21,7 +21,13 @@ class VectorStore:
 
 class LexicalIndex:
     def search(self, collection_id, query, limit=5):
-        return [{"chunk": chunk("lexical-hit", "motor control"), "score": 1.0, "retrieval_method": "lexical"}]
+        return [
+            {
+                "chunk": chunk("lexical-hit", "motor control"),
+                "score": 1.0,
+                "retrieval_method": "lexical",
+            }
+        ]
 
 
 def test_hybrid_retriever_combines_vector_and_lexical_candidates():
