@@ -64,6 +64,7 @@ def main() -> None:
             collection_id="control-demo",
             document_id="engimind-demo",
         )
+        index.delete_document("control-demo", "engimind-demo")
         index.add_chunks(chunks)
         if settings.vector_search_enabled:
             vectors = QdrantStore(
@@ -72,7 +73,11 @@ def main() -> None:
                 vector_size=settings.embedding_dimensions,
             )
             embeddings = FastEmbedProvider(settings.embedding_model)
-            vectors.upsert(chunks, embeddings.embed_documents([chunk.text for chunk in chunks]))
+            vectors.delete_document("control-demo", "engimind-demo")
+            vectors.upsert(
+                chunks,
+                embeddings.embed_documents([chunk.text for chunk in chunks]),
+            )
         print(f"Indexed {result.chunks_created} demo chunks into control-demo")
         return
     if args.command == "evaluate-retrieval":
