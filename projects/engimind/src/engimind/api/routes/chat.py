@@ -14,7 +14,10 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
     if orchestrator is None:
         raise HTTPException(
             status_code=503,
-            detail="Chat is not configured. Configure an embedding index and LLM provider.",
+            detail=(
+                "Chat is not configured. Configure an embedding index and LLM provider; "
+                "no model-only fallback was used."
+            ),
         )
     scoped_collection = f"{payload.workspace}:{payload.collection_id}"
     try:
