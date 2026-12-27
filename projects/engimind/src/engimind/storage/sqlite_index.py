@@ -78,7 +78,7 @@ class SQLiteDocumentIndex:
         terms = re.findall(r"[a-zA-Z0-9_]+", query.casefold())
         if not terms:
             return []
-        expression = " OR ".join(f'"{term}"' for term in dict.fromkeys(terms))
+        expression = " AND ".join(f'"{term}"' for term in dict.fromkeys(terms))
         with self._connect() as connection:
             rows = connection.execute(
                 """SELECT c.*, bm25(chunks_fts) AS rank
