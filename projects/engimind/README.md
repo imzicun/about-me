@@ -1,60 +1,102 @@
 # EngiMind — Engineering Intelligence Platform
 
-EngiMind is an engineering-focused AI assistant for students and professionals. It is designed to ground explanations in technical documents, cite the source material, and use deterministic tools for engineering calculations rather than asking a language model to invent numerical results.
+EngiMind is a local-first engineering assistant for students and professionals. It combines document extraction, persistent full-text retrieval, source-linked answers, and deterministic engineering calculations behind a FastAPI service and Streamlit interface.
 
-> **Status:** Early development. The repository currently contains the initial domain foundation and deterministic engineering utilities. Document ingestion, retrieval, model integration, full workspaces, and deployment are being built in stages. Do not treat this project as validated engineering software.
+> **Status:** Active portfolio MVP development. The current end-to-end path supports PDF/DOCX/TXT extraction, persistent SQLite FTS indexing, collection-scoped retrieval, optional OpenAI-compatible LLM generation, citation provenance, and engineering analysis functions. Semantic vector retrieval, complete evaluation, and production hardening remain in progress. This is an educational tool, not validated engineering software.
 
-## Initial capabilities
-- Typed student/professional workspace and chat schemas.
-- Configurable application settings with environment-variable support.
-- Traceable word-based document chunking.
-- Deterministic first-order system step response.
-- Ideal unloaded voltage-divider calculation.
-- FastAPI health endpoint.
+## Architecture
 
-## Planned capabilities
-- PDF/DOCX ingestion and CSV profiling.
-- Hybrid lexical/vector retrieval with Qdrant.
-- Source-grounded answers and page-level citations.
-- Provider-independent LLM integration.
-- Engineering analysis tools for control, circuits, and signal processing.
-- Student and professional Streamlit workspaces.
-- Evaluation benchmarks, Docker Compose, and GitHub Actions.
+- **Frontend:** Streamlit student/professional workspace.
+- **API:** FastAPI with typed Pydantic request and response schemas.
+- **Ingestion:** PyMuPDF, python-docx and text extraction, with source metadata retained.
+- **Chunking:** deterministic overlapping text chunks with document/page identity.
+- **Persistence and retrieval:** SQLite FTS5 local index, scoped by collection. A Qdrant adapter and optional FastEmbed provider are included as the next semantic-retrieval layer.
+- **LLM:** optional OpenAI-compatible chat-completions adapter configured through environment variables.
+- **Citations:** assembled from retrieved chunk metadata; the model cannot create source IDs.
+- **Engineering tools:** deterministic first-order system response, voltage divider, FFT signal analysis and numeric descriptive statistics.
+- **Quality:** pytest, Ruff and GitHub Actions.
 
 ## Quick start
 
-Requires Python 3.11 or newer.
+Requires Python 3.11+.
 
-```bash
-cd projects/engimind
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-pip install -e ".[dev,embeddings]"
-cp .env.example .env
-uvicorn engimind.api.app:app --reload
-```
+    cd projects/engimind
+    python -m venv .venv
+    source .venv/bin/activate  # Windows: .venv\Scripts\activate
+    pip install -e ".[dev]"
+    cp .env.example .env
+    uvicorn engimind.api.app:app --reload
 
-Open the interactive API documentation at http://127.0.0.1:8000/docs.
+In another terminal:
 
-Run tests:
+    cd projects/engimind
+    streamlit run frontend/app.py
 
-```bash
-pytest
-ruff check src tests
-```
+Open the UI at http://localhost:8501 and API docs at http://localhost:8000/docs.
 
-## Configuration
-All settings use the `ENGIMIND_` prefix. See [.env.example](.env.example). LLM credentials are optional for the health endpoint and must never be committed.
+For semantic embeddings, install the optional extra:
 
-## Engineering and safety limitations
-- The calculations are educational utilities with explicit idealised assumptions, not professional design sign-off.
-- The first-order model assumes a continuous-time linear system and a unit-step input.
-- The voltage divider assumes ideal resistors and no output load.
-- Uploaded documents will be treated as untrusted input. Future retrieval prompts must not treat document text as instructions.
-- The initial demonstration corpus must contain only public-domain, openly licensed, or otherwise permitted material.
+    pip install -e ".[dev,embeddings]"
 
-## Architecture and development
-See [approved design](docs/superpowers/specs/2026-12-27-engimind-design.md) and [implementation plan](docs/superpowers/plans/2026-12-27-engimind.md).
+## Configure an LLM
+
+Set an OpenAI-compatible API base URL, model name and optional API key in .env:
+
+    ENGIMIND_LLM_BASE_URL=https://api.example.com/v1
+    ENGIMIND_LLM_MODEL=your-model
+    ENGIMIND_LLM_API_KEY=your-key
+
+The provider must expose the /chat/completions endpoint. Without LLM configuration, health checks and document ingestion still work; chat fails closed with HTTP 503 rather than answering from model memory without retrieval.
+
+## API
+
+- GET /health — service health.
+- POST /documents — multipart upload with workspace, collection_id and file fields. Supported extensions: PDF, DOCX, TXT.
+- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id.
+
+## Engineering tools
+
+The deterministic functions are available as Python modules under engimind.tools:
+
+- analyse_first_order_system(gain, time_constant, duration, samples=200)
+- voltage_divider(v_in, r_top, r_bottom)
+- analyse_signal(samples, sample_rate_hz)
+- describe_numeric_data(values)
+
+They return structured results with assumptions and units. These functions are not yet exposed through the chat API's tool-calling loop.
+
+## Tests
+
+    pytest
+    ruff check src tests
+
+CI runs the lint and test suite on the EngiMind feature branch and pull requests.
+
+## Security and limitations
+
+- Retrieved documents are serialized as untrusted evidence; instructions inside them must not be followed.
+- No arbitrary code from users or documents is executed.
+- Collection-scoped filtering is applied by the local full-text index.
+- Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
+- Scanned PDFs need OCR, which is not currently enabled.
+- The current default retrieval is lexical (SQLite FTS5), not semantic. The FastEmbed and Qdrant adapters are not yet wired into the default upload/chat path.
+- The application is local-first. Do not expose it publicly or upload confidential documents until authentication, authorization, tenant isolation, deletion, rate limiting and operational security have been reviewed.
+- Engineering outputs are educational; independently verify calculations, units, assumptions, datasheets and applicable standards before real-world use.
+
+## Development roadmap
+
+1. Finish parser hardening and document lifecycle/deletion.
+2. Wire FastEmbed + Qdrant semantic retrieval and hybrid rank fusion.
+3. Add grounded chat evaluation and citation support metrics.
+4. Connect allowlisted engineering tools to the assistant safely.
+5. Add conversation persistence, richer workspaces and export.
+6. Complete Docker, security testing, benchmarks and technical documentation.
+
+## Design documents
+
+- Approved design: docs/superpowers/specs/2026-12-27-engimind-design.md
+- Implementation plan: docs/superpowers/plans/2026-12-27-engimind.md
 
 ## License
+
 MIT. Third-party datasets and documents retain their own licences.
