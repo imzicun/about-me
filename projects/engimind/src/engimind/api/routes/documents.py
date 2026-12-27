@@ -25,7 +25,8 @@ async def upload_document(
     content = await file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
         raise HTTPException(status_code=413, detail="File exceeds configured upload limit")
-    suffix = Path(file.filename or "").suffix.lower()
+    filename = Path(file.filename or "upload").name
+    suffix = Path(filename).suffix.lower()
     if suffix not in {".pdf", ".docx", ".txt"}:
         raise HTTPException(status_code=415, detail="Supported formats: PDF, DOCX, TXT")
     with NamedTemporaryFile(suffix=suffix) as temporary:
@@ -36,6 +37,7 @@ async def upload_document(
                 Path(temporary.name),
                 workspace=workspace,
                 collection_id=scoped_collection,
+                filename=filename,
             )
             request.app.state.document_index.add_chunks(chunks)
             vector_store = request.app.state.vector_store
