@@ -195,7 +195,7 @@ if result is not None:
 
         model = result["shap_model"]
         explain_data = result["shap_explain"].iloc[:150]
-        scaled_explain_data = model.transform(explain_data)
+        scaled_explain_data = model[:-1].transform(explain_data)
         explainer = shap.TreeExplainer(model[-1])
         shap_values = explainer.shap_values(scaled_explain_data)
         if isinstance(shap_values, list):
