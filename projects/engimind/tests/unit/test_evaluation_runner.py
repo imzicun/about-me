@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from engimind.evaluation.runner import evaluate_retriever
 
 
@@ -125,7 +127,7 @@ def test_bundled_benchmark_labels_match_seeded_demo_corpus(tmp_path):
     index = SQLiteDocumentIndex(tmp_path / "benchmark.sqlite3")
     index.add_chunks(chunks)
     dataset = load_jsonl(
-        __import__("pathlib").Path(__file__).parents[2] / "benchmarks" / "questions.jsonl"
+        Path(__file__).parents[2] / "benchmarks" / "questions.jsonl"
     )
 
     result = evaluate_retriever(index, dataset, k=5)
