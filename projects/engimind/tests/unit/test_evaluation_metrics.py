@@ -1,4 +1,8 @@
-from engimind.evaluation.metrics import recall_at_k, reciprocal_rank, citation_precision
+from engimind.evaluation.metrics import (
+    citation_precision,
+    recall_at_k,
+    reciprocal_rank,
+)
 
 
 def test_recall_at_k_measures_relevant_chunk_retrieval():
