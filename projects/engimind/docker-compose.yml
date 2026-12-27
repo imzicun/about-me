@@ -8,22 +8,12 @@ services:
       - .env
     volumes:
       - ./data:/app/data
-    depends_on:
-      - qdrant
-  qdrant:
-    image: qdrant/qdrant:latest
-    ports:
-      - "6333:6333"
-    volumes:
-      - qdrant_data:/qdrant/storage
   frontend:
     build: .
     command: streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501
     ports:
       - "8501:8501"
-    env_file:
-      - .env
+    environment:
+      ENGIMIND_API_URL: http://api:8000
     depends_on:
       - api
-volumes:
-  qdrant_data:
