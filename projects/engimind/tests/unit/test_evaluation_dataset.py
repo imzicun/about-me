@@ -24,8 +24,18 @@ def test_load_jsonl_validates_and_defaults_answerability(tmp_path):
     [
         {"question": "", "collection_id": "control", "expected_chunk_ids": []},
         {"question": "Q", "collection_id": "", "expected_chunk_ids": []},
-        {"question": "Q", "collection_id": "control", "expected_chunk_ids": ["x"], "answerable": False},
-        {"question": "Q", "collection_id": "control", "expected_chunk_ids": [], "answerable": True},
+        {
+            "question": "Q",
+            "collection_id": "control",
+            "expected_chunk_ids": ["x"],
+            "answerable": False,
+        },
+        {
+            "question": "Q",
+            "collection_id": "control",
+            "expected_chunk_ids": [],
+            "answerable": True,
+        },
         {"question": "Q", "collection_id": "control", "expected_chunk_ids": ["x", "x"]},
         {"question": "Q", "collection_id": "control", "expected_chunk_ids": [], "answerable": "no"},
     ],
