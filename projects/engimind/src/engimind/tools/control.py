@@ -26,6 +26,10 @@ def analyse_first_order_system(
             "steady_state_value": float(gain),
             "time_constant_s": float(time_constant),
         },
-        assumptions=["Continuous-time first-order system", "Zero initial condition", "Unit-step input"],
+        assumptions=[
+            "Continuous-time first-order system",
+            "Zero initial condition",
+            "Unit-step input",
+        ],
         units={"time_s": "s", "time_constant_s": "s"},
     )
