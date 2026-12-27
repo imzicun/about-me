@@ -70,6 +70,31 @@ Overlapping windows from the same raw recording are strongly correlated. Randoml
 
 For stronger generalisation experiments, use leave-one-load-out and leave-one-diameter-out evaluation, holding out entire recordings from the selected condition. The CWRU dataset is a controlled benchmark from one test rig; performance on it does not establish generalisation to other machines or naturally evolving field faults.
 
+## Observed CWRU evaluation results
+
+The 40-recording, 16,426-window dataset run produced the following four-fold, recording-grouped cross-validation results:
+
+| Model | Accuracy | Balanced accuracy | Macro F1 |
+|---|---:|---:|---:|
+| Histogram Gradient Boosting | **82.5%** | **85.4%** | **0.858** |
+| Random Forest | 81.7% | 84.7% | 0.851 |
+| Support Vector Machine | 77.3% | 81.1% | 0.810 |
+
+Histogram Gradient Boosting was the strongest model on the pooled out-of-fold metrics, although its advantage over Random Forest was modest.
+
+For the displayed Histogram Gradient Boosting confusion matrix, the per-class results were:
+
+| Fault class | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| Ball | 0.676 | 0.845 | 0.751 |
+| Healthy | 0.999 | 1.000 | 1.000 |
+| Inner race | 0.956 | 0.826 | 0.886 |
+| Outer race | 0.848 | 0.747 | 0.795 |
+
+The main observed weakness was confusion between fault types: some inner-race and outer-race windows were predicted as ball faults, and some ball-fault windows were predicted as outer-race faults. Healthy windows were separated very effectively in this particular evaluation.
+
+**Interpretation and limitations:** These are pooled out-of-fold window metrics, not 16,426 independent test cases. Windows overlap and are correlated; the grouping by source recording is intended to reduce leakage, but the number and diversity of independent recordings remain the important constraints. The CWRU recordings come from one controlled laboratory test rig, and these results do not establish performance on naturally developing faults or unseen industrial machines. Treat them as an exploratory benchmark, not a deployment claim. A stronger next experiment is leave-one-load-out and leave-one-defect-size-out validation, followed by external validation on a separate bearing dataset.
+
 ## Risk score in synthetic demo
 
 The synthetic demo uses the transparent heuristic:
@@ -98,7 +123,7 @@ data/processed/                       Extracted feature CSVs (not committed)
 
 ## Roadmap
 
-- [ ] Run the full pipeline against the downloaded CWRU subset and record reproducible metrics.
+- [x] Run the full pipeline against the downloaded CWRU subset and record exploratory grouped-CV metrics.
 - [x] Compare Random Forest, Support Vector Machine and Histogram Gradient Boosting.\n- [x] Add recording-level grouped cross-validation and per-class metrics.\n- [x] Add SHAP model explanations.\n- [ ] Expand the dataset to more independent recordings per class and evaluate across loads.
 - [ ] Evaluate transfer across load, defect size and fault location.
 - [ ] Add SHAP explanations and model calibration.
