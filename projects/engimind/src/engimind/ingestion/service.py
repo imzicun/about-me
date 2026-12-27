@@ -13,6 +13,7 @@ def ingest_path_with_chunks(
     workspace: str,
     collection_id: str,
     filename: str | None = None,
+    document_id: str | None = None,
 ) -> tuple[IngestionResult, list[DocumentChunk]]:
     suffix = path.suffix.lower()
     media_types = {
@@ -24,7 +25,7 @@ def ingest_path_with_chunks(
         raise ValueError("Unsupported file type")
     display_filename = filename or path.name
     source_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
-    document_id = str(uuid4())
+    document_id = document_id or str(uuid4())
     record = DocumentRecord(
         document_id=document_id,
         filename=display_filename,
