@@ -32,6 +32,10 @@ def analyse_signal(samples: list[float], sample_rate_hz: float) -> ToolResult:
             "dominant_frequency_hz": dominant,
             "frequency_resolution_hz": sample_rate_hz / values.size,
         },
-        assumptions=["Uniform sampling", "Hann window applied before FFT", "DC component excluded from dominant frequency"],
+        assumptions=[
+            "Uniform sampling",
+            "Hann window applied before FFT",
+            "DC component excluded from dominant frequency",
+        ],
         units={"sample_rate_hz": "Hz", "dominant_frequency_hz": "Hz", "rms": "input units"},
     )
