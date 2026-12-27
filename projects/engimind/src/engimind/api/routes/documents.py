@@ -28,7 +28,11 @@ async def upload_document(
         temporary.write(content)
         temporary.flush()
         try:
-            result = ingest_path(Path(temporary.name), workspace=workspace, collection_id=collection_id)
+            result = ingest_path(
+                Path(temporary.name),
+                workspace=workspace,
+                collection_id=collection_id,
+            )
         except (ValueError, OSError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     return result
