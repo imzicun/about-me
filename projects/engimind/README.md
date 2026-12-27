@@ -52,7 +52,7 @@ The provider must expose the /chat/completions endpoint. Without LLM configurati
 
 - GET /health — service health.
 - POST /documents — multipart upload with workspace, collection_id and file fields. Supported extensions: PDF, DOCX, TXT.
-- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id.
+- POST /chat — JSON body containing question, workspace, collection_id, and optional conversation_id. Messages are persisted locally.\n- POST /tools/run — invoke an allowlisted deterministic engineering tool with typed JSON arguments.\n- DELETE /documents/{document_id} — remove a document's chunks from a specified workspace collection.
 
 ## Engineering tools
 
@@ -76,7 +76,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 
 - Retrieved documents are serialized as untrusted evidence; instructions inside them must not be followed.
 - No arbitrary code from users or documents is executed.
-- Collection-scoped filtering is applied by the local full-text index.
+- Collection-scoped filtering is applied by the local full-text index, with workspace namespacing.\n- Source SHA-256 hashes are retained on chunks and citations for provenance checks.\n- Conversation history is stored in the local SQLite database and should be treated as user data.
 - Upload size is bounded by ENGIMIND_MAX_UPLOAD_BYTES.
 - Scanned PDFs need OCR, which is not currently enabled.
 - The current default retrieval is lexical (SQLite FTS5), not semantic. The FastEmbed and Qdrant adapters are not yet wired into the default upload/chat path.
