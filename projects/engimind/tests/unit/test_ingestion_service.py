@@ -3,7 +3,10 @@ from engimind.ingestion.service import ingest_path_with_chunks
 
 def test_text_ingestion_returns_traceable_chunks(tmp_path):
     source = tmp_path / "lecture.txt"
-    source.write_text("PID control uses proportional integral and derivative action.", encoding="utf-8")
+    source.write_text(
+        "PID control uses proportional integral and derivative action.",
+        encoding="utf-8",
+    )
     result, chunks = ingest_path_with_chunks(
         source,
         workspace="student",
