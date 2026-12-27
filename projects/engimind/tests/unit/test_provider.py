@@ -5,14 +5,21 @@ from engimind.config import Settings
 from engimind.llm.provider import OpenAICompatibleProvider
 
 
+def _response(status_code: int, url: str, **kwargs) -> httpx.Response:
+    """Build a realistic HTTPX response, including its originating request."""
+    request = httpx.Request("POST", url)
+    return httpx.Response(status_code, request=request, **kwargs)
+
+
 def test_provider_sends_openai_compatible_chat_completion_request(monkeypatch):
     captured = {}
 
     def fake_post(url, **kwargs):
         captured["url"] = url
         captured.update(kwargs)
-        return httpx.Response(
+        return _response(
             200,
+            url,
             json={"choices": [{"message": {"content": "  Grounded answer  "}}]},
         )
 
@@ -42,8 +49,9 @@ def test_provider_omits_authorization_header_without_api_key(monkeypatch):
 
     def fake_post(url, **kwargs):
         captured.update(kwargs)
-        return httpx.Response(
+        return _response(
             200,
+            url,
             json={"choices": [{"message": {"content": "Answer"}}]},
         )
 
@@ -60,7 +68,7 @@ def test_provider_rejects_invalid_response_schema(monkeypatch):
     monkeypatch.setattr(
         httpx,
         "post",
-        lambda *args, **kwargs: httpx.Response(200, json={"choices": []}),
+        lambda url, **kwargs: _response(200, url, json={"choices": []}),
     )
     provider = OpenAICompatibleProvider(
         Settings(llm_base_url="https://llm.example/v1", llm_model="model")
@@ -74,8 +82,9 @@ def test_provider_rejects_empty_answer(monkeypatch):
     monkeypatch.setattr(
         httpx,
         "post",
-        lambda *args, **kwargs: httpx.Response(
+        lambda url, **kwargs: _response(
             200,
+            url,
             json={"choices": [{"message": {"content": "   "}}]},
         ),
     )
@@ -91,12 +100,7 @@ def test_provider_propagates_http_errors(monkeypatch):
     monkeypatch.setattr(
         httpx,
         "post",
-        lambda *args, **kwargs: httpx.Response(
-            503,
-            request=httpx.Request(
-                "POST", "https://llm.example/v1/chat/completions"
-            ),
-        ),
+        lambda url, **kwargs: _response(503, url),
     )
     provider = OpenAICompatibleProvider(
         Settings(llm_base_url="https://llm.example/v1", llm_model="model")
