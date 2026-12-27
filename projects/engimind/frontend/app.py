@@ -40,6 +40,8 @@ with st.sidebar.expander("Upload engineering documents", expanded=True):
                 {
                     "document_id": result["document"]["document_id"],
                     "filename": result["document"]["filename"],
+                    "workspace": workspace,
+                    "collection_id": collection_id,
                 }
             )
             st.success(f"Indexed {result['chunks_created']} text chunks.")
@@ -49,13 +51,21 @@ with st.sidebar.expander("Upload engineering documents", expanded=True):
             st.error(f"Document indexing failed: {exc}")
 
 with st.sidebar.expander("This session's documents"):
-    for document in st.session_state.engimind_documents:
+    visible_documents = [
+        item
+        for item in st.session_state.engimind_documents
+        if item["workspace"] == workspace and item["collection_id"] == collection_id
+    ]
+    for document in visible_documents:
         st.write(document["filename"])
         if st.button("Remove", key=f"delete-{document['document_id']}"):
             try:
                 response = httpx.delete(
                     f"{API_URL}/documents/{document['document_id']}",
-                    params={"workspace": workspace, "collection_id": collection_id},
+                    params={
+                        "workspace": document["workspace"],
+                        "collection_id": document["collection_id"],
+                    },
                     timeout=20,
                 )
                 response.raise_for_status()
