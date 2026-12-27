@@ -1,6 +1,13 @@
+from uuid import NAMESPACE_URL, uuid5
+
 from qdrant_client import QdrantClient, models
 
 from engimind.schemas.documents import DocumentChunk
+
+
+def point_id(chunk_id: str) -> str:
+    """Map application chunk IDs to deterministic UUIDs accepted by Qdrant."""
+    return str(uuid5(NAMESPACE_URL, f"engimind:{chunk_id}"))
 
 
 class QdrantStore:
@@ -17,9 +24,11 @@ class QdrantStore:
     def upsert(self, chunks: list[DocumentChunk], vectors: list[list[float]]) -> int:
         if len(chunks) != len(vectors):
             raise ValueError("Each chunk must have exactly one vector")
+        if any(len(vector) != self.vector_size for vector in vectors):
+            raise ValueError(f"All vectors must have {self.vector_size} dimensions")
         points = [
             models.PointStruct(
-                id=chunk.chunk_id,
+                id=point_id(chunk.chunk_id),
                 vector=vector,
                 payload=chunk.model_dump(mode="json"),
             )
@@ -30,6 +39,10 @@ class QdrantStore:
         return len(points)
 
     def search(self, vector: list[float], limit: int = 5, collection_id: str | None = None):
+        if len(vector) != self.vector_size:
+            raise ValueError(f"Query vector must have {self.vector_size} dimensions")
+        if not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
         query_filter = None
         if collection_id:
             query_filter = models.Filter(
