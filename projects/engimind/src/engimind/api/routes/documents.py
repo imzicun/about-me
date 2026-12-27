@@ -3,7 +3,7 @@ from tempfile import NamedTemporaryFile
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
-from engimind.ingestion.service import ingest_path
+from engimind.ingestion.service import ingest_path_with_chunks
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -17,6 +17,8 @@ async def upload_document(
 ):
     if workspace not in {"student", "professional"}:
         raise HTTPException(status_code=422, detail="Unsupported workspace")
+    if not collection_id.strip():
+        raise HTTPException(status_code=422, detail="collection_id must not be blank")
     settings = request.app.state.settings
     content = await file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
@@ -28,11 +30,12 @@ async def upload_document(
         temporary.write(content)
         temporary.flush()
         try:
-            result = ingest_path(
+            result, chunks = ingest_path_with_chunks(
                 Path(temporary.name),
                 workspace=workspace,
                 collection_id=collection_id,
             )
+            request.app.state.document_index.add_chunks(chunks)
         except (ValueError, OSError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     return result
