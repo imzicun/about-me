@@ -112,10 +112,9 @@ def test_bundled_benchmark_labels_match_seeded_demo_corpus(tmp_path):
     from engimind.ingestion.chunking import chunk_text
     from engimind.storage.sqlite_index import SQLiteDocumentIndex
 
-    demo_text = (
-        "PID control basics. A proportional controller produces a control signal "
-        "proportional to the current error. Increasing proportional gain generally "
-        "increases response speed but can increase overshoot."
+    project_root = Path(__file__).parents[2]
+    demo_text = (project_root / "demo_corpus" / "control_basics.txt").read_text(
+        encoding="utf-8"
     )
     chunks = chunk_text(
         demo_text,
@@ -127,7 +126,7 @@ def test_bundled_benchmark_labels_match_seeded_demo_corpus(tmp_path):
     index = SQLiteDocumentIndex(tmp_path / "benchmark.sqlite3")
     index.add_chunks(chunks)
     dataset = load_jsonl(
-        Path(__file__).parents[2] / "benchmarks" / "questions.jsonl"
+        project_root / "benchmarks" / "questions.jsonl"
     )
 
     result = evaluate_retriever(index, dataset, k=5)
