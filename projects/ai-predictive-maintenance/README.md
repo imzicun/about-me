@@ -13,7 +13,7 @@ An end-to-end Python portfolio project exploring condition monitoring through sy
 - Provides a transparent heuristic risk score and command-line inference.
 
 ### CWRU bearing workflow
-- Downloads a reproducible eight-file subset of original CWRU MAT recordings using a helper script.
+- Downloads a reproducible 40-recording subset of original CWRU MAT files spanning three fault diameters and four motor loads.
 - Reads original CWRU MATLAB (.mat) recordings and extracts overlapping windows from the drive-end vibration channel.
 - Calculates RMS, standard deviation, peak-to-peak amplitude, skewness, kurtosis, crest factor and frequency-domain features.
 - Preserves source recording IDs for group-aware evaluation.
@@ -50,7 +50,7 @@ python scripts/download_cwru.py
 motor-maint prepare-cwru --input data/raw/cwru --output data/processed/cwru_features.csv --sample-rate 48000
 ```
 
-The downloader retrieves eight original MAT files from the official CWRU file host, stores them locally under data/raw/cwru/, and prints file sizes and SHA-256 checksums. It does not commit raw data to Git. See [DATASET.md](DATASET.md) for the original numeric file IDs, label mapping, source links and methodological limitations.
+The downloader retrieves 40 original MAT files from the official CWRU file host, stores them locally under data/raw/cwru/, and prints file sizes and SHA-256 checksums. The selection includes four healthy baseline recordings and inner-race, ball and centred outer-race faults at 0.007, 0.014 and 0.021 inches across 0–3 HP loads. It does not commit raw data to Git. See [DATASET.md](DATASET.md) for the original numeric file IDs, label mapping, source links and methodological limitations.
 
 Do not mix 12 kHz and 48 kHz recordings in one processing run. If you choose 12 kHz files, use --sample-rate 12000 and write to a separate output CSV.
 
@@ -62,13 +62,13 @@ streamlit run src/motor_maintenance/dashboard.py
 
 The dashboard reads data/processed/cwru_features.csv by default. Alternatively, upload a generated feature CSV in the sidebar. Press **Run grouped model comparison** to compare Random Forest, Support Vector Machine and Histogram Gradient Boosting with recording-level cross-validation. The dashboard reports pooled out-of-fold accuracy, balanced accuracy, macro F1, per-fold metrics, confusion matrices and per-class precision/recall/F1. It also provides a SHAP explanation for the Random Forest using held-out windows from the first fold.
 
-At least two independent source recordings per fault class are required. With the current eight-file subset (two recordings per class), two-fold evaluation means each training fold sees only one recording per class. These results are highly sensitive to individual recordings and are exploratory—not a robust estimate of deployment performance. For a meaningful evaluation, add more independent recordings per class and report exact record IDs, sampling rate, window size, overlap and split configuration.
+The expanded subset contains four healthy recordings and twelve recordings per fault class, enabling four-fold grouped evaluation. It spans multiple seeded defect diameters and motor loads, but remains a small, controlled dataset from one test rig. Treat results as exploratory—not a robust estimate of deployment performance. The next validation step should hold out entire operating loads or defect diameters, and report exact record IDs, sampling rate, window size, overlap and split configuration.
 
 ## Evaluation methodology
 
 Overlapping windows from the same raw recording are strongly correlated. Randomly splitting individual windows can produce optimistic results because near-duplicate signal segments may appear in both training and test data. The dashboard groups by source_file and uses StratifiedGroupKFold to hold out entire recordings in every fold. The three candidate algorithms are evaluated on the same folds. The headline metrics pool out-of-fold window predictions, while the fold table exposes split-to-split variation. The SHAP view explains the first-fold Random Forest fitted only on that fold’s training recordings; it is an explanation of model behaviour, not a causal analysis.
 
-For stronger generalisation experiments, hold out operating loads, defect diameters or entire experimental conditions. The CWRU dataset is a controlled benchmark from one test rig; performance on it does not establish generalisation to other machines or naturally evolving field faults.
+For stronger generalisation experiments, use leave-one-load-out and leave-one-diameter-out evaluation, holding out entire recordings from the selected condition. The CWRU dataset is a controlled benchmark from one test rig; performance on it does not establish generalisation to other machines or naturally evolving field faults.
 
 ## Risk score in synthetic demo
 
