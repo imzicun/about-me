@@ -1,19 +1,20 @@
 """Streamlit dashboard for CWRU bearing vibration diagnosis."""
 from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
-from sklearn.model_selection import StratifiedGroupKFold
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+
 from motor_maintenance.bearing import FEATURE_COLUMNS
+from motor_maintenance.evaluation import grouped_model_comparison
 
 st.set_page_config(page_title="Bearing Health Monitor", page_icon="⚙️", layout="wide")
 st.title("⚙️ Industrial Bearing Health Monitor")
 st.caption("CWRU vibration benchmark · signal processing · machine-learning fault diagnosis")
-st.warning("Educational research dashboard only. This model is not validated for plant maintenance or safety decisions.")
+st.warning(
+    "Educational research dashboard only. This model is not validated for plant "
+    "maintenance or safety decisions."
+)
 
 with st.sidebar:
     st.header("Data")
@@ -24,8 +25,14 @@ if uploaded is not None:
 elif default_path.exists():
     data = pd.read_csv(default_path)
 else:
-    st.info("No feature dataset found. Download CWRU MAT files, run motor-maint prepare-cwru, then refresh.")
-    st.markdown("[Official CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter/download-data-file)")
+    st.info(
+        "No feature dataset found. Download CWRU MAT files, run motor-maint "
+        "prepare-cwru, then refresh."
+    )
+    st.markdown(
+        "[Official CWRU Bearing Data Center]"
+        "(https://engineering.case.edu/bearingdatacenter/download-data-file)"
+    )
     st.stop()
 
 required = set(FEATURE_COLUMNS + ["fault", "source_file"])
@@ -33,9 +40,9 @@ missing = required - set(data.columns)
 if missing:
     st.error("CSV missing columns: " + ", ".join(sorted(missing)))
     st.stop()
-data = data.dropna(subset=FEATURE_COLUMNS+["fault", "source_file"]).copy()
-for col in FEATURE_COLUMNS:
-    data[col] = pd.to_numeric(data[col], errors="coerce")
+data = data.dropna(subset=list(required)).copy()
+for column in FEATURE_COLUMNS:
+    data[column] = pd.to_numeric(data[column], errors="coerce")
 data = data.dropna(subset=FEATURE_COLUMNS)
 if data.empty:
     st.error("No valid feature rows found.")
@@ -43,61 +50,189 @@ if data.empty:
 
 classes = sorted(data.fault.astype(str).unique())
 files_per_class = data.groupby("fault").source_file.nunique()
-a,b,c,d = st.columns(4)
+a, b, c, d = st.columns(4)
 a.metric("Vibration windows", f"{len(data):,}")
 b.metric("Source recordings", f"{data.source_file.nunique():,}")
 c.metric("Fault classes", len(classes))
 d.metric("Window size", "2,048 samples")
+
 st.subheader("Dataset overview")
-left,right = st.columns(2)
+left, right = st.columns(2)
 with left:
     counts = data.groupby("fault").size().rename("windows").reset_index()
-    st.plotly_chart(px.bar(counts, x="fault", y="windows", title="Windows per class"), use_container_width=True)
+    st.plotly_chart(
+        px.bar(counts, x="fault", y="windows", title="Windows per class"),
+        use_container_width=True,
+    )
 with right:
-    sample = data.sample(min(len(data),5000), random_state=42)
-    st.plotly_chart(px.box(sample, x="fault", y="rms", color="fault", title="Vibration RMS by fault"), use_container_width=True)
+    sample = data.sample(min(len(data), 5000), random_state=42)
+    st.plotly_chart(
+        px.box(sample, x="fault", y="rms", color="fault", title="Vibration RMS by fault"),
+        use_container_width=True,
+    )
 
-st.subheader("Train and evaluate")
-st.write("Evaluation holds out complete source recordings, rather than randomly splitting overlapping windows, to reduce near-duplicate leakage.")
+st.subheader("Grouped model comparison")
+st.write(
+    "Every fold holds out complete source recordings. The table reports pooled "
+    "out-of-fold window metrics; overlapping windows are correlated, so the "
+    "recording count—not the window count—is the key limitation."
+)
 if files_per_class.min() < 2:
     st.error("At least two independent MAT recordings per fault class are required.")
     st.stop()
-if st.button("Train model and evaluate held-out recordings", type="primary"):
-    X = data[FEATURE_COLUMNS].astype(float)
-    y = data.fault.astype(str)
-    groups = data.source_file.astype(str)
-    splitter = StratifiedGroupKFold(n_splits=min(4,int(files_per_class.min())), shuffle=True, random_state=42)
-    selected = None
-    for train_idx,test_idx in splitter.split(X,y,groups):
-        if set(y.iloc[train_idx]) == set(classes) and set(y.iloc[test_idx]) == set(classes):
-            selected = (train_idx,test_idx)
-            break
-    if selected is None:
-        st.error("Could not form a grouped split containing every class in both partitions. Add more recordings per class.")
-        st.stop()
-    train_idx,test_idx = selected
-    model = make_pipeline(StandardScaler(), RandomForestClassifier(
-        n_estimators=300, min_samples_leaf=2, class_weight="balanced",
-        random_state=42, n_jobs=-1))
-    model.fit(X.iloc[train_idx],y.iloc[train_idx])
-    predicted = model.predict(X.iloc[test_idx])
-    actual = y.iloc[test_idx]
-    m1,m2,m3 = st.columns(3)
-    m1.metric("Held-out accuracy",f"{accuracy_score(actual,predicted):.1%}")
-    m2.metric("Held-out macro F1",f"{f1_score(actual,predicted,average='macro'):.3f}")
-    m3.metric("Held-out recordings",groups.iloc[test_idx].nunique())
-    cm = pd.DataFrame(confusion_matrix(actual,predicted,labels=classes),index=classes,columns=classes)
-    st.plotly_chart(px.imshow(cm,text_auto=True,aspect="auto",
-        labels={"x":"Predicted","y":"Actual","color":"Windows"},
-        title="Confusion matrix — held-out recordings"),use_container_width=True)
-    importance = pd.Series(model[-1].feature_importances_,index=FEATURE_COLUMNS).sort_values().reset_index()
-    importance.columns = ["feature","importance"]
-    st.plotly_chart(px.bar(importance,x="importance",y="feature",orientation="h",
-        title="Random Forest feature importance"),use_container_width=True)
-    st.success("Evaluation complete. These metrics apply only to this dataset and split.")
+
+if st.button("Run grouped model comparison", type="primary"):
+    with st.spinner("Training three models across grouped recording splits..."):
+        try:
+            result = grouped_model_comparison(data)
+            st.session_state["bearing_v2_result"] = result
+        except Exception as exc:
+            st.error(f"Evaluation could not be completed: {exc}")
+
+result = st.session_state.get("bearing_v2_result")
+if result is not None:
+    st.success(
+        f"Completed {result['folds']}-fold grouped evaluation across "
+        f"{result['source_recordings']} independent recordings."
+    )
+    st.info(
+        "With only two recordings per class, each fold trains on one recording "
+        "per class and tests on the other. These results are exploratory and "
+        "sensitive to the particular recordings."
+    )
+
+    summary = result["summary"].copy()
+    summary_display = summary.rename(columns={
+        "model": "Model",
+        "accuracy": "Accuracy",
+        "balanced_accuracy": "Balanced accuracy",
+        "macro_f1": "Macro F1",
+    })
+    st.markdown("#### Model leaderboard")
+    st.dataframe(
+        summary_display.style.format({
+            "Accuracy": "{:.1%}",
+            "Balanced accuracy": "{:.1%}",
+            "Macro F1": "{:.3f}",
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
+    st.plotly_chart(
+        px.bar(
+            summary.melt(
+                id_vars="model",
+                value_vars=["accuracy", "balanced_accuracy", "macro_f1"],
+                var_name="metric",
+                value_name="score",
+            ),
+            x="model",
+            y="score",
+            color="metric",
+            barmode="group",
+            title="Out-of-fold model comparison",
+        ),
+        use_container_width=True,
+    )
+
+    fold_metrics = result["fold_metrics"]
+    st.markdown("#### Results by fold")
+    st.dataframe(
+        fold_metrics.style.format({
+            "accuracy": "{:.1%}",
+            "balanced_accuracy": "{:.1%}",
+            "macro_f1": "{:.3f}",
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    selected_model = st.selectbox("Inspect model", summary["model"].tolist())
+    matrix = pd.DataFrame(
+        result["confusion_matrices"][selected_model],
+        index=result["classes"],
+        columns=result["classes"],
+    )
+    st.plotly_chart(
+        px.imshow(
+            matrix,
+            text_auto=True,
+            aspect="auto",
+            labels={"x": "Predicted", "y": "Actual", "color": "Windows"},
+            title=f"{selected_model} — out-of-fold confusion matrix",
+        ),
+        use_container_width=True,
+    )
+
+    report = result["reports"][selected_model]
+    class_rows = []
+    for label in result["classes"]:
+        class_rows.append({
+            "Fault class": label,
+            "Precision": report[label]["precision"],
+            "Recall": report[label]["recall"],
+            "F1": report[label]["f1-score"],
+            "Support (windows)": int(report[label]["support"]),
+        })
+    st.markdown("#### Per-class performance")
+    st.dataframe(
+        pd.DataFrame(class_rows).style.format({
+            "Precision": "{:.3f}", "Recall": "{:.3f}", "F1": "{:.3f}"
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    st.markdown("#### SHAP explanation — Random Forest")
+    st.caption(
+        "SHAP explains the Random Forest fitted on the first training fold, "
+        "using that fold's held-out windows. It explains this model's outputs; "
+        "it does not establish causality or improve the validation score."
+    )
+    try:
+        import shap
+
+        model = result["shap_model"]
+        explain_data = result["shap_explain"].iloc[:150]
+        explainer = shap.TreeExplainer(model)
+        shap_values = explainer.shap_values(explain_data)
+        if isinstance(shap_values, list):
+            importance_values = sum(
+                np.abs(values).mean(axis=0) for values in shap_values
+            ) / len(shap_values)
+        else:
+            values = np.asarray(shap_values)
+            if values.ndim == 3:
+                importance_values = np.abs(values).mean(axis=(0, 2))
+            else:
+                importance_values = np.abs(values).mean(axis=0)
+        shap_summary = pd.DataFrame({
+            "feature": FEATURE_COLUMNS,
+            "mean_absolute_shap": importance_values,
+        }).sort_values("mean_absolute_shap", ascending=True)
+        st.plotly_chart(
+            px.bar(
+                shap_summary,
+                x="mean_absolute_shap",
+                y="feature",
+                orientation="h",
+                title="Mean absolute SHAP value (first-fold held-out sample)",
+            ),
+            use_container_width=True,
+        )
+    except ImportError:
+        st.warning(
+            "SHAP is not installed in this environment. Install the explainability "
+            "extra with: python -m pip install -e ".[dashboard,dev,explainability]""
+        )
+    except Exception as exc:
+        st.warning(f"SHAP explanation was unavailable for this run: {exc}")
 
 st.subheader("Explore vibration windows")
-chosen = st.selectbox("Fault class",classes)
-subset = data[data.fault.astype(str)==chosen]
-st.dataframe(subset[["source_file","window_index",*FEATURE_COLUMNS]].head(100),
-             use_container_width=True,hide_index=True)
+chosen = st.selectbox("Fault class", classes)
+subset = data[data.fault.astype(str) == chosen]
+st.dataframe(
+    subset[["source_file", "window_index", *FEATURE_COLUMNS]].head(100),
+    use_container_width=True,
+    hide_index=True,
+)
