@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 from uuid import uuid4
 
@@ -17,6 +18,7 @@ def ingest_path_with_chunks(
     }
     if suffix not in media_types:
         raise ValueError("Unsupported file type")
+    source_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
     document_id = str(uuid4())
     record = DocumentRecord(
         document_id=document_id,
@@ -24,6 +26,7 @@ def ingest_path_with_chunks(
         media_type=media_types[suffix],
         workspace=workspace,
         collection_id=collection_id,
+        metadata={"sha256": source_sha256},
     )
     chunks = []
     for page_number, extracted_text in extract_file(path, suffix):
@@ -34,6 +37,7 @@ def ingest_path_with_chunks(
                 filename=path.name,
                 page_number=page_number,
                 collection_id=collection_id,
+                source_sha256=source_sha256,
             )
         )
     warnings = []
