@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+import hmac
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from engimind import __version__
 from engimind.api.routes.analysis import router as analysis_router
@@ -31,6 +34,8 @@ def create_app(
     embedding_provider=None,
 ) -> FastAPI:
     configured = settings or get_settings()
+    if configured.environment.lower() == "production" and configured.api_key is None:
+        raise ValueError("ENGIMIND_API_KEY must be configured in production")
     index = document_index or SQLiteDocumentIndex(
         configured.data_dir / "engimind.sqlite3"
     )
@@ -72,6 +77,20 @@ def create_app(
         description="Evidence-grounded engineering intelligence.",
     )
     app.state.settings = configured
+
+    @app.middleware("http")
+    async def require_api_key(request: Request, call_next):
+        if request.url.path == "/health" or configured.api_key is None:
+            return await call_next(request)
+        supplied = request.headers.get("x-api-key", "")
+        expected = configured.api_key.get_secret_value()
+        if not supplied or not hmac.compare_digest(supplied, expected):
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "A valid API key is required"},
+                headers={"WWW-Authenticate": "ApiKey"},
+            )
+        return await call_next(request)
     app.state.orchestrator = orchestrator
     app.state.document_index = index
     app.state.vector_store = vectors
