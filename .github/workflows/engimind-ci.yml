@@ -27,6 +27,6 @@ jobs:
       - name: Install project
         run: pip install -e ".[dev]"
       - name: Lint
-        run: ruff check src tests --select E,F
+        run: ruff check src tests
       - name: Test
         run: pytest
