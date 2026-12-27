@@ -16,6 +16,7 @@ def build_citations(chunks: list[DocumentChunk]) -> list[Citation]:
                 page_number=chunk.page_number,
                 chunk_id=chunk.chunk_id,
                 quoted_text=chunk.text[:500],
+                source_sha256=chunk.source_sha256,
             )
         )
     return citations
@@ -34,6 +35,7 @@ def validate_citations(
             or citation.filename != source.filename
             or citation.page_number != source.page_number
             or citation.quoted_text != source.text[:500]
+            or citation.source_sha256 != source.source_sha256
         ):
             return False
     return True
