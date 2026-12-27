@@ -83,11 +83,14 @@ def create_app(
 
     @app.get("/health", tags=["system"])
     def health() -> dict[str, str]:
+        vector_status = (
+            "enabled" if vectors is not None and embeddings is not None else "disabled"
+        )
         return {
             "status": "ok",
             "service": "engimind",
             "version": __version__,
-            "vector_search": "enabled" if vectors is not None and embeddings is not None else "disabled",
+            "vector_search": vector_status,
         }
 
     return app
