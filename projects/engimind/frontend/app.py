@@ -83,6 +83,65 @@ st.write(
     "Ask questions about your indexed engineering material. "
     "Answers are grounded in retrieved source passages; unsupported questions abstain."
 )
+
+with st.expander("Deterministic engineering calculators"):
+    calculator = st.selectbox(
+        "Calculation",
+        ["Voltage divider", "First-order step response"],
+    )
+    with st.form("engineering-calculator"):
+        if calculator == "Voltage divider":
+            input_voltage = st.number_input("Input voltage (V)", value=12.0, min_value=-1e6)
+            top_resistance = st.number_input("Top resistance (ohm)", value=1000.0, min_value=0.000001)
+            bottom_resistance = st.number_input(
+                "Bottom resistance (ohm)", value=1000.0, min_value=0.000001
+            )
+            tool_name = "voltage_divider"
+            arguments = {
+                "v_in": input_voltage,
+                "r_top": top_resistance,
+                "r_bottom": bottom_resistance,
+            }
+        else:
+            gain = st.number_input("System gain", value=1.0)
+            time_constant = st.number_input(
+                "Time constant (s)", value=1.0, min_value=0.000001
+            )
+            duration = st.number_input("Simulation duration (s)", value=5.0, min_value=0.000001)
+            samples = st.number_input(
+                "Number of samples", value=200, min_value=2, max_value=5000, step=1
+            )
+            tool_name = "first_order_step_response"
+            arguments = {
+                "gain": gain,
+                "time_constant": time_constant,
+                "duration": duration,
+                "samples": samples,
+            }
+        calculate = st.form_submit_button("Run calculation")
+    if calculate:
+        try:
+            response = httpx.post(
+                f"{API_URL}/chat",
+                json={
+                    "question": f"Run the {calculator.lower()} calculation.",
+                    "workspace": workspace,
+                    "collection_id": collection_id,
+                    "conversation_id": st.session_state.engimind_conversation_id,
+                    "tool_invocation": {"tool_name": tool_name, "arguments": arguments},
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            result = response.json()
+            st.session_state.engimind_conversation_id = result.get("conversation_id")
+            st.markdown(result["answer"])
+            st.caption(f"Trace: {result['trace_id']}")
+        except httpx.HTTPStatusError as exc:
+            st.error(exc.response.text)
+        except httpx.HTTPError as exc:
+            st.error(f"Could not reach EngiMind API: {exc}")
+
 question = st.text_area(
     "Engineering question",
     placeholder="e.g. How does proportional gain affect steady-state error?",
