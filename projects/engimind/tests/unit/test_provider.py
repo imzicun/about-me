@@ -91,7 +91,12 @@ def test_provider_propagates_http_errors(monkeypatch):
     monkeypatch.setattr(
         httpx,
         "post",
-        lambda *args, **kwargs: httpx.Response(503, request=httpx.Request("POST", "https://llm.example/v1/chat/completions")),
+        lambda *args, **kwargs: httpx.Response(
+            503,
+            request=httpx.Request(
+                "POST", "https://llm.example/v1/chat/completions"
+            ),
+        ),
     )
     provider = OpenAICompatibleProvider(
         Settings(llm_base_url="https://llm.example/v1", llm_model="model")
