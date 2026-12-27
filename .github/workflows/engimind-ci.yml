@@ -11,6 +11,10 @@ on:
       - "projects/engimind/**"
       - ".github/workflows/engimind-ci.yml"
 
+concurrency:
+  group: engimind-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
