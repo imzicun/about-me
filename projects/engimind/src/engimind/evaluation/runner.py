@@ -2,6 +2,12 @@ from engimind.evaluation.metrics import recall_at_k, reciprocal_rank
 
 
 def evaluate_retriever(retriever, records: list[dict[str, object]], k: int = 5):
+    """Evaluate ranking quality and report retrieval behaviour on unanswerable queries.
+
+    The unanswerable retrieval rate is diagnostic: a non-empty result is not
+    necessarily evidence that answers the question. It must not be interpreted
+    as an answerability or abstention accuracy score.
+    """
     if not records:
         raise ValueError("Benchmark dataset must contain at least one record")
     if not 1 <= k <= 100:
@@ -11,6 +17,8 @@ def evaluate_retriever(retriever, records: list[dict[str, object]], k: int = 5):
     reciprocal_ranks = []
     answerable_queries = 0
     unanswerable_queries = 0
+    retrieved_queries = 0
+    unanswerable_retrieved_queries = 0
 
     for record in records:
         question = record.get("question")
@@ -28,12 +36,17 @@ def evaluate_retriever(retriever, records: list[dict[str, object]], k: int = 5):
         if not answerable and expected:
             raise ValueError("Unanswerable records must not include expected_chunk_ids")
 
+        hits = retriever.search(collection_id, question, limit=k)
+        if hits:
+            retrieved_queries += 1
+            if not answerable:
+                unanswerable_retrieved_queries += 1
+
         if not answerable:
             unanswerable_queries += 1
             continue
 
         answerable_queries += 1
-        hits = retriever.search(collection_id, question, limit=k)
         retrieved_ids = [
             str(item.get("chunk_id") or getattr(item.get("chunk"), "chunk_id", ""))
             for item in hits
@@ -46,9 +59,15 @@ def evaluate_retriever(retriever, records: list[dict[str, object]], k: int = 5):
         "queries": len(records),
         "answerable_queries": answerable_queries,
         "unanswerable_queries": unanswerable_queries,
+        "retrieved_queries": retrieved_queries,
         "k": k,
         "recall_at_k": sum(recalls) / len(recalls) if recalls else 0.0,
         "mean_reciprocal_rank": (
             sum(reciprocal_ranks) / len(reciprocal_ranks) if reciprocal_ranks else 0.0
+        ),
+        "empty_result_rate": (len(records) - retrieved_queries) / len(records),
+        "unanswerable_retrieval_rate": (
+            unanswerable_retrieved_queries / unanswerable_queries
+            if unanswerable_queries else 0.0
         ),
     }
