@@ -84,7 +84,14 @@ Seed the reproducible synthetic control corpus, then run the labelled JSONL retr
     engimind seed-demo
     engimind evaluate-retrieval --dataset benchmarks/questions.jsonl --k 5
 
-The demo seed uses a stable document ID and the same collection ID as the bundled benchmark, so the expected chunk references remain valid across repeated local runs.
+To compare lexical and hybrid retrieval, start the Docker Compose Qdrant service,
+set `ENGIMIND_VECTOR_SEARCH_ENABLED=true`, seed the demo corpus (which also
+writes vectors when enabled), then run:
+
+    engimind evaluate-retrieval --dataset benchmarks/questions.jsonl --k 5 --retriever both
+
+Use `--retriever hybrid` for only the hybrid result. Hybrid evaluation requires
+the optional FastEmbed dependency and a reachable Qdrant service. The demo seed uses a stable document ID and the same collection ID as the bundled benchmark, so the expected chunk references remain valid across repeated local runs.
 
 The report includes Recall@k and mean reciprocal rank (MRR) for answerable
 questions, plus the empty-result rate across all questions and the rate at
