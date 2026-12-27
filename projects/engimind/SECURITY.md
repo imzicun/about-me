@@ -15,7 +15,7 @@ EngiMind has useful baseline controls: bounded upload reads, extension and conte
 
 | Area | Current behaviour | Assessment / next control |
 |---|---|---|
-| Authentication and authorisation | No user identity or access-control layer. Workspace and collection values scope records but do not prove ownership. | **High priority before network exposure.** Add authenticated identities, server-side collection permissions, and tests for cross-user access. |
+| Authentication and authorisation | Optional shared API key on application routes, constant-time comparison, and a production-startup guard. Workspace and collection values still do not prove ownership. | The key is a single shared gate, not user identity or per-collection authorisation. Add per-user identities and server-side permissions before any multi-user deployment. |
 | Network exposure | Docker Compose now binds the published API, UI and Qdrant ports to 127.0.0.1 by default; processes still bind to all interfaces inside their containers. | This reduces accidental LAN exposure on the Docker host. Do not change the host bindings to 0.0.0.0 or place the stack behind a public proxy without authentication and network controls. |
 | Upload handling | API reads at most the configured limit plus one byte, checks extensions, and validates PDF/DOCX content. | Good baseline. Keep limits configured; consider decompression-ratio, page-count and extracted-text limits for hostile documents. |
 | Document parsing | PyMuPDF and python-docx parse user-provided files. | Parser libraries expand the attack surface. Keep dependencies patched; process untrusted files in a constrained environment for any shared deployment. |
@@ -30,11 +30,11 @@ EngiMind has useful baseline controls: bounded upload reads, extension and conte
 
 ## Verification checklist
 
-The current CI workflow verifies Ruff, pytest, Docker Compose configuration and Docker image construction. It does not establish that the application is penetration-tested or that external services are reachable and correctly configured.
+The CI workflow verifies Ruff, pytest, Docker Compose configuration and Docker image construction, and includes a runtime smoke test for the API and Streamlit services. A successful CI run does not establish that the application is penetration-tested or that external services are correctly configured.
 
 Before any shared deployment:
 
-- [ ] Add authentication and enforce per-user collection permissions on every document, chat, history and export endpoint.
+- [ ] Replace the shared API key with authenticated user identities and enforce per-user collection permissions on every document, chat, history and export endpoint.
 - [ ] Bind published services to localhost or put them behind a properly configured authenticated reverse proxy.
 - [ ] Do not expose Qdrant directly; restrict its network and administrative access.
 - [ ] Add document parser resource limits (including decompressed DOCX size, page count and extracted text).
