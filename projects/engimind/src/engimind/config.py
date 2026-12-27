@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     environment: str = "development"
     data_dir: Path = Path("./data")
     max_upload_bytes: int = Field(default=20_000_000, gt=0, le=100_000_000)
+    vector_search_enabled: bool = False
+    embedding_dimensions: int = Field(default=384, gt=0)
     qdrant_url: str = "http://localhost:6333"
     qdrant_collection: str = "engimind"
     llm_base_url: str | None = None
