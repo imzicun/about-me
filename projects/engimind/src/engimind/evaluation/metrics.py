@@ -4,14 +4,14 @@ def recall_at_k(
     if k < 1:
         raise ValueError("k must be positive")
     if not relevant_chunk_ids:
-        return 1.0
+        return 0.0
     found = set(retrieved_chunk_ids[:k]) & relevant_chunk_ids
     return len(found) / len(relevant_chunk_ids)
 
 
 def reciprocal_rank(retrieved_chunk_ids: list[str], relevant_chunk_ids: set[str]) -> float:
     if not relevant_chunk_ids:
-        return 1.0
+        return 0.0
     for rank, chunk_id in enumerate(retrieved_chunk_ids, start=1):
         if chunk_id in relevant_chunk_ids:
             return 1.0 / rank
