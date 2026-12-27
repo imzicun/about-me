@@ -24,7 +24,7 @@ Requires Python 3.11+.
 
     cd projects/engimind
     python -m venv .venv
-    source .venv/bin/activate  # Windows: .venv\Scripts\activate
+    source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
     pip install -e ".[dev]"
     cp .env.example .env
     uvicorn engimind.api.app:app --reload
@@ -125,10 +125,11 @@ CI runs lint, the full test suite, Docker Compose configuration validation, and 
 - The application is local-first. Do not expose it publicly or upload confidential documents until authentication, authorization, tenant isolation, deletion, rate limiting and operational security have been reviewed.
 - Engineering outputs are educational; independently verify calculations, units, assumptions, datasheets and applicable standards before real-world use.
 - FFT and numeric descriptive-statistics tools reject inputs above 100,000 samples/values to bound per-request memory and computation.
+- See [SECURITY.md](SECURITY.md) for the repository-level security review, deployment restrictions and pre-deployment checklist.
 
 ## Remaining validation
 
-The MVP includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Before treating it as production software, grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, run the lexical/hybrid comparison on a larger representative corpus, and complete a security review. Authentication and public multi-user deployment are intentionally out of scope.
+The MVP includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Before treating it as production software, grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, run the lexical/hybrid comparison on a larger representative corpus, and complete an independent security review. Authentication and public multi-user deployment are intentionally out of scope.
 
 ## Design documents
 
