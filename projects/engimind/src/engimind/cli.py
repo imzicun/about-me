@@ -37,10 +37,11 @@ def main() -> None:
         result, chunks = ingest_path_with_chunks(
             source,
             workspace="student",
-            collection_id="student:demo-control",
+            collection_id="control-demo",
+            document_id="engimind-demo",
         )
         index.add_chunks(chunks)
-        print(f"Indexed {result.chunks_created} demo chunks into student:demo-control")
+        print(f"Indexed {result.chunks_created} demo chunks into control-demo")
         return
     if args.command == "evaluate-retrieval":
         records = load_jsonl(args.dataset)
