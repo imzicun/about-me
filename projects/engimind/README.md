@@ -75,9 +75,12 @@ They return structured results with assumptions and units. Chat tool execution i
 
 ## Retrieval evaluation
 
-Run the labelled JSONL retrieval benchmark from the project directory:
+Seed the reproducible synthetic control corpus, then run the labelled JSONL retrieval benchmark from the project directory:
 
+    engimind seed-demo
     engimind evaluate-retrieval --dataset benchmarks/questions.jsonl --k 5
+
+The demo seed uses a stable document ID and the same collection ID as the bundled benchmark, so the expected chunk references remain valid across repeated local runs.
 
 The report includes Recall@k and mean reciprocal rank (MRR) for answerable
 questions, plus the empty-result rate across all questions and the rate at
