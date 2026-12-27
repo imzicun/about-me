@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from engimind.schemas.tools import ToolInvocation
+
 WorkspaceType = Literal["student", "professional"]
 
 
@@ -27,6 +29,7 @@ class ChatRequest(BaseModel):
     workspace: WorkspaceType
     collection_id: str = Field(min_length=1, max_length=128)
     conversation_id: str | None = None
+    tool_invocation: ToolInvocation | None = None
 
     @field_validator("question", "collection_id")
     @classmethod
