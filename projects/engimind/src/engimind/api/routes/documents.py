@@ -37,6 +37,13 @@ async def upload_document(
                 collection_id=scoped_collection,
             )
             request.app.state.document_index.add_chunks(chunks)
+            vector_store = request.app.state.vector_store
+            embedding_provider = request.app.state.embedding_provider
+            if vector_store is not None and embedding_provider is not None and chunks:
+                vectors = embedding_provider.embed_documents(
+                    [chunk.text for chunk in chunks]
+                )
+                vector_store.upsert(chunks, vectors)
         except (ValueError, OSError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     return result
