@@ -9,9 +9,9 @@ from scipy.stats import kurtosis, skew
 
 LABEL_PATTERNS = [
     (re.compile(r"^(normal|n)(?:_|$)", re.I), "healthy"),
-    (re.compile(r"^(ir|inner)(?:_|$)", re.I), "inner_race"),
-    (re.compile(r"^(b|ball)(?:_|$)", re.I), "ball"),
-    (re.compile(r"^(or|outer)(?:_|$)", re.I), "outer_race"),
+    (re.compile(r"^(ir|inner)[0-9]*(?:_|$)", re.I), "inner_race"),
+    (re.compile(r"^(b|ball)[0-9]*(?:_|$)", re.I), "ball"),
+    (re.compile(r"^(or|outer)[0-9@]*(?:_|$)", re.I), "outer_race"),
 ]
 FEATURE_COLUMNS = ["rms", "standard_deviation", "peak_to_peak", "skewness", "kurtosis",
                    "crest_factor", "spectral_centroid_hz", "dominant_frequency_hz",
