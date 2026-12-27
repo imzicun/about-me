@@ -21,4 +21,7 @@ def reciprocal_rank(retrieved_chunk_ids: list[str], relevant_chunk_ids: set[str]
 def citation_precision(cited_chunk_ids: list[str], retrieved_chunk_ids: set[str]) -> float:
     if not cited_chunk_ids:
         return 1.0 if not retrieved_chunk_ids else 0.0
-    return sum(chunk_id in retrieved_chunk_ids for chunk_id in cited_chunk_ids) / len(cited_chunk_ids)
+    supported = sum(
+        chunk_id in retrieved_chunk_ids for chunk_id in cited_chunk_ids
+    )
+    return supported / len(cited_chunk_ids)
