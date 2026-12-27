@@ -8,11 +8,11 @@ MAX_SIGNAL_SAMPLES = 100_000
 
 
 def analyse_signal(samples: list[float], sample_rate_hz: float) -> ToolResult:
+    if len(samples) > MAX_SIGNAL_SAMPLES:
+        raise ValueError(f"Signal analysis is limited to {MAX_SIGNAL_SAMPLES} samples")
     values = np.asarray(samples, dtype=float)
     if values.ndim != 1 or values.size < 4:
         raise ValueError("At least four one-dimensional samples are required")
-    if values.size > MAX_SIGNAL_SAMPLES:
-        raise ValueError(f"Signal analysis is limited to {MAX_SIGNAL_SAMPLES} samples")
     if not math.isfinite(sample_rate_hz) or sample_rate_hz <= 0:
         raise ValueError("sample_rate_hz must be finite and positive")
     if not np.isfinite(values).all():
