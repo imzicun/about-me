@@ -4,6 +4,24 @@ import httpx
 import streamlit as st
 
 API_URL = os.getenv("ENGIMIND_API_URL", "http://localhost:8000")
+API_KEY = os.getenv("ENGIMIND_API_KEY", "")
+API_HEADERS = {"x-api-key": API_KEY} if API_KEY else {}
+
+
+def api_get(url: str, **kwargs):
+    kwargs.setdefault("headers", API_HEADERS)
+    return httpx.get(url, **kwargs)
+
+
+def api_post(url: str, **kwargs):
+    kwargs.setdefault("headers", API_HEADERS)
+    return httpx.post(url, **kwargs)
+
+
+def api_delete(url: str, **kwargs):
+    kwargs.setdefault("headers", API_HEADERS)
+    return httpx.delete(url, **kwargs)
+
 
 st.set_page_config(page_title="EngiMind", page_icon="⚙️", layout="wide")
 st.title("⚙️ EngiMind")
