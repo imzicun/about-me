@@ -16,5 +16,5 @@ def test_upload_indexes_text_for_later_retrieval(tmp_path):
     )
     assert response.status_code == 200
     assert response.json()["chunks_created"] == 1
-    hits = index.search("robotics", "steady state error")
+    hits = index.search("student:robotics", "steady state error")
     assert hits[0]["chunk"].filename == "notes.txt"
