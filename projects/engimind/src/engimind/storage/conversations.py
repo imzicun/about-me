@@ -77,6 +77,63 @@ class SQLiteConversationStore:
             for row in rows
         ]
 
+
+    def list_conversations(
+        self, *, workspace: str, collection_id: str, limit: int = 50
+    ) -> list[dict[str, object]]:
+        """List conversation summaries within one workspace and collection."""
+        if not 1 <= limit <= 200:
+            raise ValueError("limit must be between 1 and 200")
+        with self._connect() as connection:
+            rows = connection.execute(
+                """SELECT conversation_id, COUNT(*) AS message_count,
+                    MIN(created_at) AS created_at, MAX(created_at) AS updated_at,
+                    (SELECT latest.question FROM conversation_messages AS latest
+                     WHERE latest.conversation_id = conversation_messages.conversation_id
+                       AND latest.workspace = ?
+                       AND latest.collection_id = ?
+                     ORDER BY latest.id DESC LIMIT 1) AS last_question
+                FROM conversation_messages
+                WHERE workspace = ? AND collection_id = ?
+                GROUP BY conversation_id
+                ORDER BY MAX(id) DESC
+                LIMIT ?""",
+                (workspace, collection_id, workspace, collection_id, limit),
+            ).fetchall()
+        return [
+            {
+                "conversation_id": row["conversation_id"],
+                "message_count": int(row["message_count"]),
+                "created_at": row["created_at"],
+                "updated_at": row["updated_at"],
+                "last_question": row["last_question"],
+            }
+            for row in rows
+        ]
+
+    def get_messages(
+        self, conversation_id: str, *, workspace: str, collection_id: str
+    ) -> list[dict[str, object]]:
+        """Read messages only from the requested workspace and collection."""
+        with self._connect() as connection:
+            rows = connection.execute(
+                """SELECT workspace, collection_id, question, response_json, created_at
+                FROM conversation_messages
+                WHERE conversation_id = ? AND workspace = ? AND collection_id = ?
+                ORDER BY id""",
+                (conversation_id, workspace, collection_id),
+            ).fetchall()
+        return [
+            {
+                "workspace": row["workspace"],
+                "collection_id": row["collection_id"],
+                "question": row["question"],
+                "response": json.loads(row["response_json"]),
+                "created_at": row["created_at"],
+            }
+            for row in rows
+        ]
+
     def delete(self, conversation_id: str) -> bool:
         with self._connect() as connection:
             cursor = connection.execute(
