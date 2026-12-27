@@ -1,5 +1,3 @@
-import math
-
 import numpy as np
 
 from engimind.schemas.chat import ToolResult
@@ -21,6 +19,9 @@ def describe_numeric_data(values: list[float]) -> ToolResult:
             "minimum": float(np.min(data)),
             "maximum": float(np.max(data)),
         },
-        assumptions=["Population standard deviation is not reported; sample standard deviation uses ddof=1"],
+        assumptions=[
+            "Population standard deviation is not reported; "
+            "sample standard deviation uses ddof=1"
+        ],
         units={},
     )
