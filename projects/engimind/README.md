@@ -124,6 +124,7 @@ CI runs the lint and test suite on the EngiMind feature branch and pull requests
 - The Docker Compose enables FastEmbed and Qdrant hybrid retrieval. The non-Docker default remains SQLite FTS5 unless ENGIMIND_VECTOR_SEARCH_ENABLED=true is configured.
 - The application is local-first. Do not expose it publicly or upload confidential documents until authentication, authorization, tenant isolation, deletion, rate limiting and operational security have been reviewed.
 - Engineering outputs are educational; independently verify calculations, units, assumptions, datasheets and applicable standards before real-world use.
+- FFT and numeric descriptive-statistics tools reject inputs above 100,000 samples/values to bound per-request memory and computation.
 
 ## Remaining validation
 
