@@ -10,6 +10,7 @@ def chunk_text(
     collection_id: str = "default",
     words_per_chunk: int = 140,
     overlap_words: int = 25,
+    source_sha256: str | None = None,
 ) -> list[DocumentChunk]:
     if words_per_chunk < 1:
         raise ValueError("words_per_chunk must be positive")
@@ -33,6 +34,7 @@ def chunk_text(
                 page_number=page_number,
                 ordinal=ordinal,
                 collection_id=collection_id,
+                source_sha256=source_sha256,
             )
         )
         if start + words_per_chunk >= len(words):
