@@ -15,3 +15,8 @@ def test_fft_detects_dominant_frequency():
 def test_fft_rejects_non_finite_samples():
     with pytest.raises(ValueError):
         analyse_signal([0.0, float("nan"), 1.0], 100.0)
+
+
+def test_fft_rejects_oversized_sample_arrays():
+    with pytest.raises(ValueError, match="limited to"):
+        analyse_signal([0.0] * 100_001, 100.0)
