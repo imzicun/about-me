@@ -1,5 +1,6 @@
 from engimind.config import Settings
 
+
 def test_settings_have_safe_defaults():
     settings = Settings()
     assert settings.environment == "development"
