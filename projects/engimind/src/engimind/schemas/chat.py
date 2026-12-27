@@ -41,3 +41,4 @@ class ChatResponse(BaseModel):
     answer_status: Literal["grounded", "qualified", "abstained"]
     tool_results: list[ToolResult] = Field(default_factory=list)
     trace_id: str
+    conversation_id: str | None = None
