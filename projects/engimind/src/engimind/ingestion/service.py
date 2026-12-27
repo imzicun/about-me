@@ -8,7 +8,11 @@ from engimind.schemas.documents import DocumentChunk, DocumentRecord, IngestionR
 
 
 def ingest_path_with_chunks(
-    path: Path, *, workspace: str, collection_id: str
+    path: Path,
+    *,
+    workspace: str,
+    collection_id: str,
+    filename: str | None = None,
 ) -> tuple[IngestionResult, list[DocumentChunk]]:
     suffix = path.suffix.lower()
     media_types = {
@@ -18,11 +22,12 @@ def ingest_path_with_chunks(
     }
     if suffix not in media_types:
         raise ValueError("Unsupported file type")
+    display_filename = filename or path.name
     source_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
     document_id = str(uuid4())
     record = DocumentRecord(
         document_id=document_id,
-        filename=path.name,
+        filename=display_filename,
         media_type=media_types[suffix],
         workspace=workspace,
         collection_id=collection_id,
@@ -34,7 +39,7 @@ def ingest_path_with_chunks(
             chunk_text(
                 extracted_text,
                 document_id=document_id,
-                filename=path.name,
+                filename=display_filename,
                 page_number=page_number,
                 collection_id=collection_id,
                 source_sha256=source_sha256,
