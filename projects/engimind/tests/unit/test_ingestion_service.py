@@ -13,3 +13,4 @@ def test_text_ingestion_returns_traceable_chunks(tmp_path):
     assert result.chunks_created == len(chunks)
     assert chunks[0].collection_id == "control-course"
     assert chunks[0].document_id == result.document.document_id
+    assert len(chunks[0].source_sha256) == 64
