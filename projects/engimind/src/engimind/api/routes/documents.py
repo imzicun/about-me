@@ -39,16 +39,34 @@ async def upload_document(
                 collection_id=scoped_collection,
                 filename=filename,
             )
-            request.app.state.document_index.add_chunks(chunks)
-            vector_store = request.app.state.vector_store
-            embedding_provider = request.app.state.embedding_provider
+        except (ValueError, OSError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        vector_store = request.app.state.vector_store
+        embedding_provider = request.app.state.embedding_provider
+        vectors_indexed = False
+        try:
             if vector_store is not None and embedding_provider is not None and chunks:
                 vectors = embedding_provider.embed_documents(
                     [chunk.text for chunk in chunks]
                 )
                 vector_store.upsert(chunks, vectors)
-        except (ValueError, OSError) as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+                vectors_indexed = True
+            request.app.state.document_index.add_chunks(chunks)
+        except Exception as exc:
+            if vectors_indexed:
+                try:
+                    vector_store.delete_document(scoped_collection, result.document.document_id)
+                except Exception:
+                    # The original indexing failure remains the primary error.
+                    pass
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "Document indexing failed. The upload was not accepted; "
+                    "check the indexing services before retrying."
+                ),
+            ) from exc
     return result
 
 
