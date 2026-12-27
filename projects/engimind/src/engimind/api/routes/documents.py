@@ -82,13 +82,22 @@ def delete_document(
     if not collection_id.strip():
         raise HTTPException(status_code=422, detail="collection_id must not be blank")
     scoped_collection = f"{workspace}:{collection_id}"
+    vector_store = request.app.state.vector_store
+    if vector_store is not None:
+        try:
+            vector_store.delete_document(scoped_collection, document_id)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "Vector deletion failed. The lexical document index was left intact; "
+                    "retry deletion after the vector service is available."
+                ),
+            ) from exc
     deleted = request.app.state.document_index.delete_document(
         scoped_collection,
         document_id,
     )
-    vector_store = request.app.state.vector_store
-    if vector_store is not None:
-        vector_store.delete_document(scoped_collection, document_id)
     return {
         "document_id": document_id,
         "collection_id": collection_id,
