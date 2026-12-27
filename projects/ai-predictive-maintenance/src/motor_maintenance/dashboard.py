@@ -225,7 +225,7 @@ if result is not None:
     except ImportError:
         st.warning(
             "SHAP is not installed in this environment. Install the explainability "
-            "extra with: python -m pip install -e ".[dashboard,dev,explainability]""
+            "extra with: python -m pip install -e '.[dashboard,dev,explainability]'"
         )
     except Exception as exc:
         st.warning(f"SHAP explanation was unavailable for this run: {exc}")
