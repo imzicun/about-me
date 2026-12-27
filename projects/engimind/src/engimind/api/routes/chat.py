@@ -16,8 +16,9 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
             status_code=503,
             detail="Chat is not configured. Configure an embedding index and LLM provider.",
         )
+    scoped_collection = f"{payload.workspace}:{payload.collection_id}"
     try:
-        return orchestrator.answer(payload.question, payload.collection_id)
+        return orchestrator.answer(payload.question, scoped_collection)
     except Exception as exc:
         logger.exception("Chat request failed")
         raise HTTPException(
