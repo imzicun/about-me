@@ -103,3 +103,34 @@ def test_empty_retriever_reports_all_queries_without_hits():
     assert result["retrieved_queries"] == 0
     assert result["empty_result_rate"] == 1.0
     assert result["unanswerable_retrieval_rate"] == 0.0
+
+
+def test_bundled_benchmark_labels_match_seeded_demo_corpus(tmp_path):
+    from engimind.evaluation.dataset import load_jsonl
+    from engimind.ingestion.chunking import chunk_text
+    from engimind.storage.sqlite_index import SQLiteDocumentIndex
+
+    demo_text = (
+        "PID control basics. A proportional controller produces a control signal "
+        "proportional to the current error. Increasing proportional gain generally "
+        "increases response speed but can increase overshoot."
+    )
+    chunks = chunk_text(
+        demo_text,
+        document_id="engimind-demo",
+        filename="control_basics.txt",
+        page_number=None,
+        collection_id="control-demo",
+    )
+    index = SQLiteDocumentIndex(tmp_path / "benchmark.sqlite3")
+    index.add_chunks(chunks)
+    dataset = load_jsonl(
+        __import__("pathlib").Path(__file__).parents[2] / "benchmarks" / "questions.jsonl"
+    )
+
+    result = evaluate_retriever(index, dataset, k=5)
+    assert result["answerable_queries"] == 1
+    assert result["unanswerable_queries"] == 1
+    assert result["recall_at_k"] == 1.0
+    assert result["mean_reciprocal_rank"] == 1.0
+    assert result["unanswerable_retrieval_rate"] == 0.0
