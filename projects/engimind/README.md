@@ -91,7 +91,7 @@ writes vectors when enabled), then run:
     engimind evaluate-retrieval --dataset benchmarks/questions.jsonl --k 5 --retriever both
 
 Use `--retriever hybrid` for only the hybrid result. Hybrid evaluation requires
-the optional FastEmbed dependency and a reachable Qdrant service. The demo seed uses a stable document ID and the same collection ID as the bundled benchmark, so the expected chunk references remain valid across repeated local runs.
+the optional FastEmbed dependency and a reachable Qdrant service. The demo seed uses a stable document ID and the same collection ID as the bundled benchmark, removes the previous version of that seeded document, and re-indexes it so stale chunks do not survive a changed corpus. The JSONL loader validates required fields, answerability labels and unique expected chunk IDs before evaluation.
 
 The report includes Recall@k and mean reciprocal rank (MRR) for answerable
 questions, plus the empty-result rate across all questions and the rate at
