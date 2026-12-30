@@ -1,10 +1,10 @@
-# EngiMind — Engineering Intelligence Platform
+# EngiMind
 
-EngiMind is a local-first engineering assistant for students and professionals. It combines document extraction, persistent hybrid lexical and semantic retrieval, source-linked answers, and deterministic engineering calculations behind a FastAPI service and Streamlit interface.
+EngiMind is an engineering assistant I built with Python, FastAPI and Streamlit. You can upload technical documents, ask questions about their contents and get answers linked back to the relevant pages. It also has a set of engineering calculators and tools for analysing data. The app is designed to run locally, with optional semantic search and an external language model for generating answers.
 
-> **Status:** Portfolio MVP feature-complete; final verification and hardening are in progress. The local SQLite retrieval path, document-grounded answer flow, deterministic engineering tools, CSV profiling, conversation history, and Docker-based Qdrant/FastEmbed integration are implemented. The bundled retrieval benchmark is a synthetic smoke test, and live hybrid-retrieval performance still needs validation on a representative corpus. This is an educational tool, not validated engineering software.
+> **Status:** The main features are implemented and I'm working through testing and evaluation. The app supports document upload and search, answers based on retrieved passages, engineering calculations, CSV analysis and saved conversations. Qdrant and FastEmbed can be used for hybrid search through Docker. The included retrieval benchmark is only a small test dataset, so its results shouldn't be treated as proof of performance on a larger collection. This is a portfolio project, not validated engineering software.
 
-## Architecture
+## How it works
 
 - **Frontend:** Streamlit student/professional workspace.
 - **API:** FastAPI with typed Pydantic request and response schemas.
@@ -46,7 +46,7 @@ Open the UI at http://localhost:8501 and API docs at http://localhost:8000/docs.
 
 The Compose stack starts Qdrant, the FastAPI backend and Streamlit frontend. The first FastEmbed startup may download its model.
 
-## Configure an LLM
+## Setting up the language model
 
 Set an OpenAI-compatible API base URL, model name and optional API key in .env:
 
@@ -79,7 +79,7 @@ The deterministic functions are available as Python modules under engimind.tools
 
 They return structured results with assumptions and units. Chat tool execution is explicitly user-requested through a structured `tool_invocation`; the LLM cannot invent tool names, generate code, or execute arbitrary functions. The current UI exposes voltage-divider and first-order step-response calculators, plus CSV profiling for experimental/sensor datasets. CSV profiling reports count, mean, median, sample standard deviation, minimum, maximum and missing values for numeric columns. FFT signal analysis and numeric data description remain available through the allowlisted API.
 
-## Retrieval evaluation
+## Testing retrieval
 
 Seed the reproducible synthetic control corpus, then run the labelled JSONL retrieval benchmark from the project directory:
 
@@ -130,7 +130,7 @@ CI runs lint, the full test suite, Docker Compose configuration validation, a Do
 - FFT and numeric descriptive-statistics tools reject inputs above 100,000 samples/values to bound per-request memory and computation.
 - See [SECURITY.md](SECURITY.md) for the repository-level security review, deployment restrictions and pre-deployment checklist.
 
-## Remaining validation
+## What I'd like to improve next
 
 The MVP includes allowlisted engineering tools, scoped conversation persistence and export, Docker deployment, and a retrieval benchmark. Before treating it as production software, grow the labelled benchmark beyond its smoke-test examples, measure answer and citation support with human-reviewed labels, run the lexical/hybrid comparison on a larger representative corpus, and complete an independent security review. Authentication and public multi-user deployment are intentionally out of scope.
 
