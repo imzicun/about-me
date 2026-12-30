@@ -2,11 +2,11 @@
 
 ![Dashboard overview, grouped model comparison, confusion matrix and SHAP explanation](https://raw.githubusercontent.com/imzicun/about-me/main/projects/ai-predictive-maintenance/assets/dashboard-showcase.jpg)
 
-An end-to-end Python portfolio project exploring condition monitoring through synthetic motor telemetry and the real, publicly available Case Western Reserve University (CWRU) bearing vibration benchmark.
+This is a Python project looking at how machine learning can help identify faults in industrial bearings. I started with a synthetic motor-data example, then built a workflow around vibration recordings from the Case Western Reserve University (CWRU) bearing dataset. The project covers signal processing, feature extraction, model comparison and a Streamlit dashboard for exploring the results.
 
 > **Important:** This is an educational research project, not a validated industrial diagnostic product. CWRU recordings are controlled laboratory experiments with seeded defects. Never use these predictions to make real maintenance or safety decisions.
 
-## Project capabilities
+## What's included
 
 ### Synthetic motor demonstration
 - Generates temperature, vibration, current, rotational speed, load and acoustic-noise telemetry.
@@ -66,13 +66,13 @@ The dashboard reads data/processed/cwru_features.csv by default. Alternatively, 
 
 The expanded subset contains four healthy recordings and twelve recordings per fault class, enabling four-fold grouped evaluation. It spans multiple seeded defect diameters and motor loads, but remains a small, controlled dataset from one test rig. Treat results as exploratory—not a robust estimate of deployment performance. The next validation step should hold out entire operating loads or defect diameters, and report exact record IDs, sampling rate, window size, overlap and split configuration.
 
-## Evaluation methodology
+## How I evaluated the models
 
 Overlapping windows from the same raw recording are strongly correlated. Randomly splitting individual windows can produce optimistic results because near-duplicate signal segments may appear in both training and test data. The dashboard groups by source_file and uses StratifiedGroupKFold to hold out entire recordings in every fold. The three candidate algorithms are evaluated on the same folds. The headline metrics pool out-of-fold window predictions, while the fold table exposes split-to-split variation. The SHAP view explains the first-fold Random Forest fitted only on that fold’s training recordings; it is an explanation of model behaviour, not a causal analysis.
 
 For stronger generalisation experiments, use leave-one-load-out and leave-one-diameter-out evaluation, holding out entire recordings from the selected condition. The CWRU dataset is a controlled benchmark from one test rig; performance on it does not establish generalisation to other machines or naturally evolving field faults.
 
-## Observed CWRU evaluation results
+## Results from the CWRU experiment
 
 The 40-recording, 16,426-window dataset run produced the following four-fold, recording-grouped cross-validation results:
 
@@ -97,7 +97,7 @@ The main observed weakness was confusion between fault types: some inner-race an
 
 **Interpretation and limitations:** These are pooled out-of-fold window metrics, not 16,426 independent test cases. Windows overlap and are correlated; the grouping by source recording is intended to reduce leakage, but the number and diversity of independent recordings remain the important constraints. The CWRU recordings come from one controlled laboratory test rig, and these results do not establish performance on naturally developing faults or unseen industrial machines. Treat them as an exploratory benchmark, not a deployment claim. A stronger next experiment is leave-one-load-out and leave-one-defect-size-out validation, followed by external validation on a separate bearing dataset.
 
-## Risk score in synthetic demo
+## Synthetic demo risk score
 
 The synthetic demo uses the transparent heuristic:
 
